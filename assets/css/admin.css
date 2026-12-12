@@ -1,0 +1,3513 @@
+/**
+ * Copilt Recommendations for WooCommerce: styles of the plugin's own admin page (Settings > Copilt).
+ * One enqueued stylesheet (assets/css/admin.css, loaded by AICC_Settings::enqueue_admin_page_assets()).
+ * Moved verbatim from the six blocks this page used to print inline; selectors and their order are unchanged.
+ */
+
+/* ===== settings page (render_premium_settings_styles) ===== */
+/* ── Brand design tokens (Phase 1 - see UI_EVOLUTION_ROADMAP.md / docs/design-spec.md §7) ── */
+.aicc-admin-page {
+	/* Color */
+	--aicc-navy: #0b1220;
+	--aicc-navy-soft: #101a2e;
+	--aicc-primary: #1e3a8a;
+	--aicc-primary-bright: #2563eb;
+	--aicc-secondary: #10b981;
+	--aicc-secondary-bright: #059669;
+	--aicc-accent: #22d3ee;
+	--aicc-accent-soft: #67e8f9;
+	--aicc-bg: #f8fafc;
+	--aicc-ink: #0f172a;
+	--aicc-ink-muted: #475569;
+	--aicc-ink-soft: #64748b;
+	--aicc-line: #e2e8f0;
+	/* Tints (status + primary washes) */
+	--aicc-primary-tint: #eff6ff;
+	--aicc-primary-tint-border: #bfdbfe;
+	--aicc-success-bg: #d1fae5;
+	--aicc-success-text: #047857;
+	--aicc-warn-bg: #fef3c7;
+	--aicc-warn-text: #92400e;
+	--aicc-danger-bg: #fee2e2;
+	--aicc-danger-text: #b91c1c;
+	--aicc-neutral-bg: #f1f5f9;
+	--aicc-neutral-text: #64748b;
+	/* Shape + elevation. Active-Copilt design-system pass: adds the
+	   missing --aicc-radius-full token for the documented 4-step
+	   scale (docs/design-spec.md: full/lg/md/sm = 999/16/12/8) --
+	   the scale existed on paper but this "full" step had never
+	   actually been tokenized, so every pill/badge/button used a
+	   bare 999px literal instead. */
+	--aicc-radius-full: 999px;
+	--aicc-radius-lg: 16px;
+	--aicc-radius-md: 12px;
+	--aicc-radius-sm: 8px;
+	--aicc-shadow-card: 0 8px 30px -12px rgba(15, 23, 42, .15);
+	--aicc-shadow-glow: 0 8px 22px -8px rgba(37, 99, 235, .55);
+	/* Signature gradient - reserve for primary CTAs and progress fills */
+	--aicc-gradient: linear-gradient(100deg, #2563eb, #10b981 55%, #22d3ee);
+	/* Motion */
+	--aicc-ease: cubic-bezier(.16, 1, .3, 1);
+	/* Type - Geist when locally available, safe system fallbacks otherwise */
+	--aicc-font: "Geist", "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--aicc-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	max-width: 1180px;
+	font-family: var(--aicc-font);
+}
+.aicc-page-title {
+	display: flex;
+	align-items: center;
+	margin-bottom: 18px;
+}
+.aicc-settings-shell {
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: 16px;
+	padding: 26px;
+	margin: 20px 0 24px;
+	box-shadow: 0 10px 28px rgba(15, 23, 42,.05);
+}
+/* Active-Copilt Dashboard round: the first-viewport Signal Card.
+   Deliberately reuses existing tokens (--aicc-success-bg/text,
+   --aicc-warn-bg/text, --aicc-neutral-bg/text, --aicc-radius-lg,
+   --aicc-shadow-card, --aicc-line) rather than introducing new
+   colors or shapes -- this is new hierarchy, not a new visual
+   language. Uses logical properties (padding-inline/-block,
+   text-align: start) so it is correct in RTL with no separate
+   [dir="rtl"] override needed. */
+.aicc-copilot-signal {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-lg);
+	box-shadow: var(--aicc-shadow-card);
+	padding-block: 22px;
+	padding-inline: 26px;
+	margin-block-end: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.aicc-copilot-signal--green  { border-inline-start: 4px solid var(--aicc-success-text); }
+.aicc-copilot-signal--amber { border-inline-start: 4px solid var(--aicc-warn-text); }
+.aicc-copilot-signal--gray  { border-inline-start: 4px solid var(--aicc-neutral-text); }
+/* Order-history opt-in card: same card language as the Signal Card
+   (tokens + logical properties, so it is correct in RTL), with a
+   neutral accent because it is an invitation, not a status. */
+.aicc-import-optin {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-inline-start: 4px solid var(--aicc-primary);
+	border-radius: var(--aicc-radius-lg);
+	box-shadow: var(--aicc-shadow-card);
+	padding-block: 20px;
+	padding-inline: 26px;
+	margin-block-end: 20px;
+}
+.aicc-import-optin__title { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--aicc-ink); text-align: start; }
+.aicc-import-optin__body { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--aicc-ink-muted); text-align: start; max-width: 70ch; }
+.aicc-import-optin__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.aicc-import-optin--started .aicc-import-optin__body { display: none; }
+.aicc-import-optin--declined { border-inline-start-color: var(--aicc-line); padding-block: 14px; }
+.aicc-import-optin--declined .aicc-import-optin__title,
+.aicc-import-optin--declined .aicc-import-optin__body { display: none; }
+.aicc-import-optin--declined .aicc-import-optin__status { margin: 0; font-weight: 500; }
+.aicc-import-optin__progress { margin-block-start: 12px; max-width: 70ch; }
+.aicc-import-optin__progress[hidden] { display: none; }
+.aicc-import-optin__status { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: var(--aicc-ink-muted); }
+.aicc-import-optin__status:focus { outline: none; }
+.aicc-import-optin__status:focus-visible { outline: 2px solid var(--aicc-primary); outline-offset: 2px; }
+.aicc-copilot-signal__status { text-align: start; }
+.aicc-copilot-signal__status-sentence {
+	margin: 4px 0 0;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--aicc-ink-muted);
+	text-align: start;
+}
+.aicc-copilot-signal__action {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--aicc-ink);
+	text-align: start;
+}
+.aicc-copilot-signal__action a { color: inherit; text-decoration: none; }
+.aicc-copilot-signal__action a:hover,
+.aicc-copilot-signal__action a:focus-visible { text-decoration: underline; }
+.aicc-copilot-signal__reason {
+	margin: 0;
+	font-size: 14px;
+	color: var(--aicc-ink-muted);
+	text-align: start;
+}
+.aicc-copilot-signal__evidence,
+.aicc-copilot-signal__safety {
+	margin: 0;
+	font-size: 12px;
+	/* --aicc-ink-muted, not --aicc-ink-soft: UX-14 (axe-core, live-
+	   verified) found ink-soft fails WCAG AA at small sizes on a
+	   light background -- ink-muted is the confirmed-safe token. */
+	color: var(--aicc-ink-muted);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	text-align: start;
+}
+/* Second owner round (2026-07-30): "still not visually attractive
+   or prominent enough... should feel like a true primary action."
+   Design-review finding: an outlined pill next to a bold dark
+   headline reads as secondary by basic convention (border =
+   secondary, fill = primary) regardless of color -- rebuilt as a
+   solid --aicc-gradient fill, the same paint the persistent
+   launcher uses (reinforcing one consistent "this color = Reco"
+   signal across the page), but a deliberately different FORM --
+   wider, two-line, avatar-led -- so the two entry points read as
+   complementary rather than a duplicated control. NOT full-width
+   (would turn the whole card into "a button with a caption") and
+   NOT given the launcher's colored glow shadow (a glow here would
+   read as an alert, not an invitation) -- restraint by design, not
+   oversight. */
+.aicc-copilot-signal__ask-reco {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-block-start: 14px;
+	padding: 12px 18px;
+	border: none;
+	border-radius: var(--aicc-radius-lg);
+	background: var(--aicc-gradient);
+	box-shadow: 0 4px 14px rgba(15, 23, 42, .12);
+	color: #fff;
+	text-align: start;
+	cursor: pointer;
+	max-width: 460px;
+	width: 100%;
+}
+.aicc-copilot-signal__ask-reco:hover,
+.aicc-copilot-signal__ask-reco:focus-visible {
+	box-shadow: 0 6px 18px rgba(15, 23, 42, .18);
+}
+/* Critical-review finding (2026-07-30): every other interactive
+   control on this page gets an explicit focus-visible outline
+   (--aicc-accent) -- this new button relied on the browser
+   default, a visual inconsistency. */
+.aicc-copilot-signal__ask-reco:focus-visible {
+	outline: 2px solid var(--aicc-accent);
+	outline-offset: 2px;
+}
+/* Real, face-cropped Reco character (see docs/reco-conversational-
+   system.md) leads the button -- static, no animation, matching
+   this round's "restraint" finding for anything inline with content
+   (unlike the persistent launcher's brief on-load pulse). */
+/* Owner round 4 (2026-07-30): "avatar appears excessively zoomed and
+   tightly cropped... larger avatar container that shows Reco's
+   complete head." The old 36px/cover/"center 30%" combination was
+   tuned for a tight face-only crop and cut the antenna/ears off
+   entirely at this size. The new source asset is a padded, already-
+   square full-head crop, so this switches to object-fit: contain
+   (respects that built-in padding instead of re-cropping it away)
+   and grows to 48px -- a deliberately smaller step than the chat
+   bubble's 44px-in-a-32px-context proportion, per an independent
+   design-critique pass that flagged 56px as risking an oversized
+   avatar next to two lines of button text on a 375px viewport. A
+   translucent ring (matching the launcher's same treatment) makes
+   the circle read as an intentional chip against the button's own
+   gradient fill rather than a floating cutout.
+*/
+.aicc-copilot-signal__ask-reco-avatar {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	flex: 0 0 auto;
+	object-fit: contain;
+	object-position: center center;
+	background: rgba(255,255,255,.25);
+	border: 1px solid rgba(255,255,255,.4);
+}
+.aicc-copilot-signal__ask-reco-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.aicc-copilot-signal__ask-reco-title {
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+.aicc-copilot-signal__ask-reco-sub {
+	font-size: 12px;
+	font-weight: 400;
+	color: rgba(255,255,255,.85);
+	line-height: 1.3;
+}
+.aicc-hero {
+	position: relative;
+	overflow: hidden;
+	background: linear-gradient(135deg, var(--aicc-navy) 0%, var(--aicc-navy-soft) 55%, #0e2a4a 100%);
+	border-radius: var(--aicc-radius-lg);
+	padding: 30px;
+	margin: 18px 0 22px;
+	color: #fff;
+	box-shadow: 0 18px 42px rgba(11, 18, 32, .35);
+}
+/* Decorative ambient glows - brand gradient blobs, never informational */
+.aicc-hero::after {
+	content: "";
+	position: absolute;
+	inset: auto -90px -140px auto;
+	width: 320px;
+	height: 320px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(34, 211, 238, .22) 0%, rgba(34, 211, 238, 0) 70%);
+	pointer-events: none;
+}
+.aicc-hero::before {
+	content: "";
+	position: absolute;
+	inset: -120px auto auto -80px;
+	width: 300px;
+	height: 300px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(16, 185, 129, .18) 0%, rgba(16, 185, 129, 0) 70%);
+	pointer-events: none;
+}
+.aicc-hero__grid {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 220px;
+	gap: 28px;
+	align-items: center;
+}
+.aicc-hero__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+	padding: 5px 10px;
+	border-radius: var(--aicc-radius-full);
+	background: rgba(255,255,255,.1);
+	color: var(--aicc-accent-soft);
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+.aicc-hero__title {
+	max-width: 760px;
+	margin: 0;
+	color: #fff;
+	font-size: 28px;
+	line-height: 1.2;
+	font-weight: 700;
+	letter-spacing: -.01em;
+}
+.aicc-hero__summary {
+	max-width: 760px;
+	margin: 12px 0 0;
+	color: rgba(255,255,255,.82);
+	font-size: 14px;
+	line-height: 1.65;
+}
+.aicc-hero__pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 20px;
+}
+/* Stage 1B-R2K: the collapsed, all-healthy replacement for the 3
+   individual pills -- deliberately quiet (small, muted, single
+   checkmark) so a healthy store reassures without dominating the
+   top of the page, per the operator's explicit instruction. */
+.aicc-hero__all-healthy {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	margin: 20px 0 0;
+	font-size: 13px;
+	font-weight: 600;
+	color: rgba(255,255,255,.85);
+}
+.aicc-hero-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 8px 11px;
+	border-radius: var(--aicc-radius-full);
+	background: rgba(255,255,255,.13);
+	border: 1px solid rgba(255,255,255,.16);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 800;
+	backdrop-filter: blur(8px);
+}
+.aicc-hero-pill::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.aicc-hero-pill--green { color: #6ee7b7; }
+.aicc-hero-pill--amber { color: #fcd34d; }
+.aicc-hero-pill--gray { color: #cbd5e1; }
+.aicc-health-score {
+	justify-self: end;
+	width: 208px;
+	border-radius: var(--aicc-radius-lg);
+	background: rgba(255,255,255,.06);
+	border: 1px solid rgba(255,255,255,.12);
+	box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	backdrop-filter: blur(10px);
+	padding: 18px 16px 16px;
+}
+.aicc-health-score__label {
+	font-size: 12px;
+	font-weight: 700;
+	color: rgba(255,255,255,.76);
+	text-transform: uppercase;
+	letter-spacing: .06em;
+}
+/* Gradient progress ring - same deterministic score, richer presentation */
+.aicc-health-ring {
+	position: relative;
+	width: 112px;
+	height: 112px;
+	margin: 12px 0 10px;
+}
+.aicc-health-ring__fill {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: conic-gradient(
+		#2563eb 0deg,
+		#10b981 calc(var(--aicc-health-deg, 0deg) * .6),
+		#22d3ee var(--aicc-health-deg, 0deg),
+		rgba(255,255,255,.12) var(--aicc-health-deg, 0deg)
+	);
+	-webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+	mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+}
+.aicc-health-score__value {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1;
+	color: #fff;
+}
+.aicc-health-score__text {
+	padding: 4px 10px;
+	border-radius: var(--aicc-radius-full);
+	background: rgba(255,255,255,.14);
+	font-size: 12px;
+	font-weight: 700;
+	color: #fff;
+}
+.aicc-health-score__hint {
+	margin: 10px 0 0;
+	font-size: 11px;
+	line-height: 1.5;
+	color: rgba(255,255,255,.62);
+}
+.aicc-hero .button-hero {
+	border-radius: var(--aicc-radius-full);
+	padding: 7px 22px;
+	min-height: 38px;
+	font-weight: 600;
+	box-shadow: var(--aicc-shadow-glow);
+}
+.aicc-settings-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+	gap: 18px;
+	align-items: start;
+}
+.aicc-settings-stack {
+	display: grid;
+	gap: 18px;
+	/* UX Refinement Program (mobile finding, live-confirmed at 320px):
+	   a CSS Grid item's implicit minimum width is its content's own
+	   intrinsic width, not 0 -- an unshrinkable child (e.g. a wide
+	   <select>) inside this grid item was forcing the single-column
+	   mobile track (grid-template-columns: 1fr, set at the existing
+	   960px breakpoint below) wider than the viewport, causing real
+	   horizontal scroll. min-width: 0 is the standard, narrow fix:
+	   it only ever lets this item shrink to fit available space when
+	   space is tight -- no effect at any width where content already
+	   fits. */
+	min-width: 0;
+}
+.aicc-settings-card {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: 16px;
+	padding: 26px;
+	box-shadow: 0 8px 22px rgba(15, 23, 42,.06);
+	/* Same fix, one grid level deeper: this card is itself a grid
+	   item of .aicc-settings-stack (also display:grid) -- without
+	   min-width: 0 here too, a card's own content could still force
+	   it, and therefore its stack, wider than the viewport. */
+	min-width: 0;
+}
+.aicc-settings-card--status {
+	border-color: #d1fae5;
+	background: linear-gradient(180deg, #fff, #f6fefb);
+}
+.aicc-settings-card__head {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 14px;
+	margin-bottom: 16px;
+}
+.aicc-settings-title {
+	font-size: 16px;
+	font-weight: 800;
+	color: var(--aicc-ink);
+	margin: 0 0 5px;
+}
+.aicc-settings-subtitle {
+	font-size: 13px;
+	color: var(--aicc-ink-muted);
+	margin: 0;
+	line-height: 1.55;
+}
+.aicc-status-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 10px;
+	border-radius: var(--aicc-radius-full);
+	font-size: 12px;
+	font-weight: 800;
+	white-space: nowrap;
+}
+.aicc-status-badge::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.aicc-status-badge--green { background: var(--aicc-success-bg); color: var(--aicc-success-text); }
+.aicc-status-badge--amber { background: var(--aicc-warn-bg); color: var(--aicc-warn-text); }
+.aicc-status-badge--red { background: var(--aicc-danger-bg); color: var(--aicc-danger-text); }
+.aicc-status-badge--gray { background: var(--aicc-neutral-bg); color: var(--aicc-ink-muted); }
+.aicc-status-list {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin: 18px 0 0;
+}
+.aicc-status-item {
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-sm);
+	padding: 12px;
+}
+.aicc-status-item__label {
+	font-size: 11px;
+	font-weight: 800;
+	color: var(--aicc-ink-soft);
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	margin-bottom: 5px;
+}
+.aicc-status-item__value {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--aicc-ink);
+	line-height: 1.35;
+	word-break: break-word;
+}
+.aicc-connect-panel {
+	background: var(--aicc-primary-tint);
+	border: 1px solid var(--aicc-primary-tint-border);
+	border-radius: 12px;
+	padding: 16px;
+	margin-top: 16px;
+}
+.aicc-connect-panel .button {
+	margin-top: 10px;
+}
+/* R2H closure addendum: Merchant Overrides value-proposition
+   callout -- reuses .aicc-connect-panel as-is (no new box
+   component), these rules only adjust the icon+heading layout and
+   add the small "current activation status" line. */
+.aicc-override-value-prop .aicc-settings-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 6px;
+}
+.aicc-override-value-prop__icon {
+	color: var(--aicc-primary-bright);
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+.aicc-override-value-prop__status {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 10px 0 0;
+	padding-top: 10px;
+	border-top: 1px solid var(--aicc-primary-tint-border);
+	font-size: 12px;
+	color: var(--aicc-ink-muted);
+}
+.aicc-override-value-prop__status .dashicons {
+	font-size: 15px;
+	width: 15px;
+	height: 15px;
+}
+.aicc-health-list {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+}
+.aicc-health-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--aicc-line);
+}
+.aicc-health-row:last-child { border-bottom: 0; }
+.aicc-health-name {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--aicc-ink);
+}
+.aicc-toggle-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 18px;
+	padding: 12px 0;
+}
+.aicc-toggle-text strong {
+	display: block;
+	font-size: 14px;
+	color: var(--aicc-ink);
+	margin-bottom: 4px;
+}
+.aicc-toggle-text span {
+	display: block;
+	font-size: 13px;
+	color: var(--aicc-ink-muted);
+	line-height: 1.5;
+}
+.aicc-switch {
+	position: relative;
+	display: inline-flex;
+	flex: 0 0 auto;
+	width: 48px;
+	height: 28px;
+}
+.aicc-switch input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+.aicc-switch__track {
+	width: 48px;
+	height: 28px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-line);
+	box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);
+	transition: background .2s ease;
+}
+.aicc-switch__track::after {
+	content: "";
+	position: absolute;
+	top: 4px;
+	/* Stage 1B-R2I RTL fix (real, previously-undiscovered defect
+	   found during this round's RTL audit): this thumb used
+	   physical `left`/`transform: translateX()` -- direction-blind
+	   properties -- so the on/off slide always animated toward the
+	   LTR-page-right regardless of the surrounding <html dir="rtl">
+	   this control renders inside on a Hebrew dashboard (every
+	   toggle in the Plugin: Recommendation Strategy's price/data-
+	   source switches, Merchant Overrides). `inset-inline-start`
+	   makes both the resting position and the checked position
+	   direction-aware -- "on" now slides toward the reading-end
+	   side in both LTR and RTL, matching how WordPress's own core
+	   RTL-aware controls behave, instead of a fixed physical side. */
+	inset-inline-start: 4px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 2px 6px rgba(0,0,0,.2);
+	transition: inset-inline-start .2s ease;
+}
+.aicc-switch input:checked + .aicc-switch__track { background: var(--aicc-primary-bright); }
+.aicc-switch input:checked + .aicc-switch__track::after { inset-inline-start: 24px; }
+.aicc-switch input:focus-visible + .aicc-switch__track {
+	outline: 2px solid var(--aicc-accent);
+	outline-offset: 2px;
+}
+.aicc-choice-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin-top: 14px;
+}
+/* S5 visual-design finding: the base rule above is correct for its
+   existing 2-option uses (Widget Appearance, Recommendation
+   Display) but leaves an awkward, unintentional-looking empty gap
+   for the Recommendation Strategy grid's 3 presets (2 fill row
+   one, the 3rd sits alone beside dead space). Scoped to this one
+   grid via its own id rather than changing the shared base rule,
+   which would then misalign the still-2-item grids elsewhere. */
+#aicc-scoring-preset-grid {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* The matching <= 960px collapse-to-1-column override lives in the
+   MAIN @media (max-width: 960px) block further down this file
+   (alongside .aicc-choice-grid's own collapse rule and
+   .aicc-preview-item--extra), not duplicated here as a second,
+   separate media query -- an existing contract test asserts
+   .aicc-preview-item--extra is scoped inside THE (singular, first)
+   @media (max-width: 960px) block via strpos(), which a second
+   earlier-in-file block with the same header text would have
+   broken (confirmed live: it did, fixed by consolidating here). */
+.aicc-choice-card {
+	position: relative;
+	display: block;
+	/* Same grid-item overflow fix as .aicc-settings-card/-stack above:
+	   this is a grid item of .aicc-choice-grid (also collapses to
+	   1fr at the 960px breakpoint below) -- min-width: 0 lets it
+	   actually shrink to that column instead of forcing viewport
+	   width from its own content. */
+	min-width: 0;
+}
+.aicc-choice-card input {
+	position: absolute;
+	opacity: 0;
+}
+.aicc-choice-card__body {
+	display: block;
+	min-height: 128px;
+	border: 1px solid var(--aicc-line);
+	border-radius: 12px;
+	padding: 15px;
+	background: #fff;
+	cursor: pointer;
+	transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.aicc-choice-card input:checked + .aicc-choice-card__body {
+	border-color: var(--aicc-primary-bright);
+	background: var(--aicc-primary-tint);
+	box-shadow: 0 0 0 2px rgba(37, 99, 235,.14);
+}
+.aicc-choice-card input:focus-visible + .aicc-choice-card__body {
+	outline: 2px solid var(--aicc-accent);
+	outline-offset: 2px;
+}
+.aicc-choice-card__title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 800;
+	color: var(--aicc-ink);
+	margin-bottom: 5px;
+}
+.aicc-choice-card__badge {
+	padding: 2px 7px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-success-bg);
+	color: var(--aicc-success-text);
+	font-size: 10px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+}
+.aicc-choice-card__desc {
+	display: block;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--aicc-ink-muted);
+}
+.aicc-layout-preview {
+	display: flex;
+	gap: 6px;
+	margin: 0 0 12px;
+	padding: 10px;
+	border-radius: var(--aicc-radius-sm);
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+}
+.aicc-layout-preview--horizontal span {
+	display: block;
+	flex: 1;
+	height: 38px;
+	border-radius: var(--aicc-radius-sm);
+	background: linear-gradient(180deg, #dbeafe, var(--aicc-primary-tint));
+	border: 1px solid var(--aicc-primary-tint-border);
+}
+.aicc-layout-preview--vertical {
+	flex-direction: column;
+}
+.aicc-layout-preview--vertical span {
+	display: block;
+	height: 12px;
+	border-radius: var(--aicc-radius-full);
+	background: linear-gradient(90deg, #dbeafe, var(--aicc-primary-tint));
+	border: 1px solid var(--aicc-primary-tint-border);
+}
+.aicc-field {
+	margin-top: 16px;
+}
+.aicc-field label {
+	display: block;
+	font-size: 13px;
+	font-weight: 800;
+	color: var(--aicc-ink);
+	margin-bottom: 6px;
+}
+.aicc-field select,
+.aicc-field input[type="url"],
+.aicc-field input[type="password"],
+.aicc-field input[type="text"] {
+	width: 100%;
+	max-width: 520px;
+	border-radius: 8px;
+	border-color: var(--aicc-line);
+	min-height: 38px;
+}
+.aicc-field-note {
+	font-size: 12px;
+	color: var(--aicc-ink-muted);
+	margin: 6px 0 0;
+}
+/* R2I redesign: deterministic, plain-language live summary of the
+   current Recommendation Strategy configuration (Section 11) --
+   same tinted-callout treatment as .aicc-connect-panel, distinct
+   from it (no icon/status row) since this is a live-updating
+   sentence, not a static value proposition. */
+.aicc-scoring-summary {
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md, 12px);
+	padding: 12px 16px;
+	margin-top: 14px;
+}
+.aicc-scoring-summary strong {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	color: var(--aicc-ink-muted);
+	margin-bottom: 4px;
+}
+.aicc-scoring-summary p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--aicc-ink);
+}
+.aicc-rtl-badge {
+	display: inline-flex;
+	/* Stage 1B-R2I RTL audit fix: this badge's own literal purpose is
+	   to indicate RTL is active, yet its spacing used a physical
+	   `margin-left` -- direction-blind, and wrong on the one badge
+	   that specifically renders when the page IS in RTL. */
+	margin-inline-start: 8px;
+	padding: 3px 8px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-primary-tint);
+	color: var(--aicc-primary);
+	font-size: 11px;
+	font-weight: 800;
+}
+.aicc-advanced-details {
+	margin-top: 14px;
+	border-top: 1px solid var(--aicc-line);
+	padding-top: 14px;
+}
+.aicc-advanced-details summary {
+	cursor: pointer;
+	font-size: 13px;
+	font-weight: 800;
+	color: var(--aicc-primary);
+}
+.aicc-advanced-grid {
+	display: grid;
+	gap: 14px;
+	margin-top: 14px;
+}
+/* Stage 1B-R2I Advanced Settings visual/IA redesign (real
+   human-observed PRE-MERGE UX blocker): replaces the flat
+   .aicc-op-field list (narrow inputs floating far from their
+   explanations, no visual grouping) with self-contained cards --
+   title + recommended-value badge + plain-language note + control
+   + de-emphasized technical line all inside one bordered unit, so
+   a merchant never has to scan elsewhere on the page to understand
+   one setting. Reuses the same border/radius/spacing language as
+   .aicc-choice-card rather than inventing a second visual system. */
+.aicc-advanced-group-title {
+	font-size: 12px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	color: var(--aicc-ink-muted);
+	margin: 18px 0 10px;
+}
+.aicc-advanced-group-title:first-of-type {
+	margin-top: 4px;
+}
+.aicc-setting-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+/* Stage 1B-R2J fix (real Merchant UX reviewer finding): the "Fine-tune
+   the strategy" group has 3 cards in a 2-column grid, leaving the
+   3rd (half-life) card alone in its row with a large empty gap
+   beside it -- flagged as looking "slightly unfinished." That card
+   also carries more content than its siblings (an extra humanized-
+   value line), so spanning it full-width uses the freed space
+   productively rather than leaving it empty. */
+.aicc-setting-card--wide {
+	grid-column: 1 / -1;
+}
+.aicc-setting-card {
+	min-width: 0;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md, 12px);
+	padding: 14px;
+	background: #fff;
+}
+.aicc-setting-card__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 6px;
+}
+.aicc-setting-card__title {
+	font-size: 13px;
+	font-weight: 800;
+	color: var(--aicc-ink);
+}
+/* De-emphasized on purpose (Section 6: "a normal merchant should be
+   able to completely ignore" the recommended-value badge just as
+   easily as the technical identifier -- it's reference information,
+   not a call to action). */
+.aicc-setting-card__recommended {
+	flex: 0 0 auto;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--aicc-ink-muted);
+	white-space: nowrap;
+}
+.aicc-setting-card__humanized {
+	margin: 2px 0 8px;
+	font-size: 15px;
+	font-weight: 800;
+	color: var(--aicc-ink);
+}
+.aicc-setting-card__input {
+	width: 100%;
+	max-width: 100%;
+	min-height: 36px;
+	border-radius: 8px;
+	border-color: var(--aicc-line);
+	margin-top: 8px;
+}
+.aicc-setting-card__error {
+	margin: 6px 0 0;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--aicc-danger-text, #b91c1c);
+}
+/* Price-ratio guard card is only meaningful while the price toggle
+   itself is on -- de-emphasized (not removed from the DOM; the
+   input keeps its own value and stays reachable) rather than fully
+   hidden, matching the pre-redesign .aicc-field--dimmed behavior,
+   now scoped to the whole card rather than one bare field. */
+#aicc-price-ratio-guard-field.aicc-field--dimmed {
+	opacity: .45;
+}
+/* The price toggle and the price-ratio-guard card are two sibling
+   grid items of equal visual weight (S12's original fix, carried
+   through the redesign) -- .aicc-source-card gives the toggle the
+   same bordered-card treatment as the guard card beside it, instead
+   of floating unbounded inside the grid cell. */
+.aicc-source-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin-top: 12px;
+}
+.aicc-setting-grid--price {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.aicc-source-card {
+	min-width: 0;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md, 12px);
+	padding: 4px 14px;
+	background: #fff;
+}
+.aicc-source-card .aicc-toggle-row {
+	padding: 12px 0;
+}
+.aicc-source-card--price {
+	display: flex;
+	align-items: center;
+}
+.aicc-source-card--price .aicc-toggle-row {
+	width: 100%;
+}
+/* Stage 1B-R2I Section 11 fix: Reset and Save used to live in two
+   disconnected places on the page (a real human-observed UX
+   defect). One footer, one visual unit, for both. */
+.aicc-scoring-footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 20px;
+	padding-top: 16px;
+	border-top: 1px solid var(--aicc-line);
+}
+/* Real defect found via actual rendered-browser QA (not caught by any
+   PHP structural test, which only checks the `hidden` ATTRIBUTE is
+   present in the markup, never the resulting CSS cascade): an
+   unconditional `display: inline-flex` here has equal specificity
+   to -- and, by source order in this stylesheet, wins over -- the
+   browser's default `[hidden] { display: none; }` UA rule, so the
+   indicator rendered visibly on every fresh page load regardless of
+   the `hidden` attribute JS correctly toggles, falsely telling a
+   merchant they had unsaved changes when they had never touched the
+   form. `[hidden]` is now excluded explicitly, matching how every
+   other conditionally-hidden element on this page already relies on
+   the browser's native hidden behavior without a competing display
+   rule. */
+.aicc-scoring-footer__unsaved:not([hidden]) {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-inline-end: auto;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--aicc-warn-text, #92400e);
+}
+.aicc-scoring-footer__unsaved .dashicons {
+	font-size: 15px;
+	width: 15px;
+	height: 15px;
+}
+.aicc-scoring-footer__buttons {
+	display: flex;
+	gap: 10px;
+}
+@media (max-width: 782px) {
+	.aicc-setting-grid,
+	.aicc-setting-grid--price,
+	.aicc-source-grid {
+		grid-template-columns: 1fr;
+	}
+	.aicc-scoring-footer {
+		justify-content: stretch;
+	}
+	.aicc-scoring-footer__unsaved {
+		margin-inline-end: 0;
+		flex: 1 1 100%;
+	}
+	.aicc-scoring-footer__buttons {
+		flex: 1 1 100%;
+		/* Stage 1B-R2J closure round (real horizontal-overflow finding,
+		   caught by measuring actual DOM scrollWidth at 320-480px, not
+		   visible in a heavily-downscaled full-page screenshot):
+		   "Reset to recommended settings" and "Save Recommendation
+		   Strategy" are long, `white-space: nowrap` labels (~254px/
+		   ~255px each). Flex items default to `min-width: auto`, which
+		   means "never shrink below your own content's width" -- so
+		   side-by-side (flex-direction: row, the default) these two
+		   buttons together refuse to shrink below ~510px, overflowing
+		   any viewport narrower than that regardless of flex-shrink.
+		   Stacking them (column) means each only needs its OWN width. */
+		flex-direction: column;
+	}
+	.aicc-scoring-footer__buttons .aicc-op-btn {
+		flex: 1 1 auto;
+		width: 100%;
+	}
+}
+.aicc-code-line {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	background: var(--aicc-neutral-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: 8px;
+	padding: 9px 10px;
+	font-size: 12px;
+}
+.aicc-save-row {
+	position: sticky;
+	bottom: 14px;
+	z-index: 20;
+	display: flex;
+	justify-content: flex-end;
+	margin: 16px 0 32px;
+	padding: 12px;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-lg);
+	background: rgba(255,255,255,.92);
+	box-shadow: 0 10px 30px rgba(15,23,42,.1);
+	backdrop-filter: blur(10px);
+}
+.aicc-save-btn {
+	border-radius: var(--aicc-radius-full) !important;
+	padding: 7px 18px !important;
+	font-weight: 800 !important;
+	min-height: 38px;
+}
+/* Stage 1B-R2K visual-system reconciliation (D5/D17 finding: the dark
+   Analytics zone and the rest of the page read as two different
+   products -- a hard, undecorated cut with no shared container
+   language). Two approaches were considered: (1) lighten/bridge --
+   keep Analytics as the only card-level container and just soften
+   the transition; (2) card-ify every zone so Analytics becomes "the
+   dark card" among a consistent row of zone cards, not an island.
+   (2) was chosen: it directly answers D17's structural complaint
+   (Store Operations previously had NO card boundary at all -- just
+   a top border sitting on the page background -- which was the
+   bigger structural inconsistency, since it didn't even match its
+   OWN light-palette siblings' card treatment) without touching
+   Analytics's deliberate dark emphasis, which stays -- it's still
+   the most-viewed zone and earns the visual weight (§25.2's IA
+   study). Store Operations now gets the SAME card shell
+   (background/border/radius/shadow/padding) as
+   .aicc-settings-card, used by Overrides/Strategy -- all major
+   zones are now "a card", not "a card and three borderless
+   sections". */
+.aicc-operations {
+	margin: 34px 0 0;
+	padding: 26px;
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-lg);
+	box-shadow: 0 8px 22px rgba(15, 23, 42,.06);
+}
+.aicc-operations__head {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin-bottom: 18px;
+}
+/* Shared "zone eyebrow" -- the same small-caps pill pattern as
+   .aicc-perf-zone__eyebrow (Analytics), in the light palette, now
+   reused by every major zone's header (Store Operations, Merchant
+   Overrides, Recommendation Strategy) instead of Analytics being
+   the only section with this heading treatment (D17 finding:
+   "heading convention is not uniform"). Structurally identical
+   pill everywhere; only the color token and label text differ by
+   zone, which is exactly the "coherent, not identical" goal. */
+.aicc-zone-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+	padding: 5px 10px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-primary-tint);
+	color: var(--aicc-primary-bright);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+.aicc-operations__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 12px;
+	background: var(--aicc-primary-tint);
+	color: var(--aicc-primary-bright);
+	flex: 0 0 auto;
+}
+.aicc-operations__icon .dashicons {
+	font-size: 21px;
+	width: 21px;
+	height: 21px;
+}
+.aicc-operations__title {
+	margin: 0 0 4px;
+	color: var(--aicc-ink);
+	font-size: 20px;
+	font-weight: 800;
+	line-height: 1.2;
+}
+.aicc-operations__subtitle {
+	margin: 0;
+	color: var(--aicc-ink-muted);
+	font-size: 13px;
+	line-height: 1.55;
+}
+.aicc-operations-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+}
+/* Stage 1B-R2J closure round: Recommendation Preview moved out of this
+   grid (re-homed next to Merchant Overrides / Recommendation Strategy,
+   see render_recommendation_preview_card()) -- Product Catalog is now
+   the grid's only primary card, so it spans the full row instead of
+   leaving an empty gap. Same pattern as .aicc-setting-card--wide. */
+.aicc-operation-card--wide { grid-column: 1 / -1; }
+.aicc-operation-card {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: 16px;
+	padding: 22px;
+	box-shadow: 0 8px 22px rgba(15, 23, 42,.06);
+}
+.aicc-operation-card__head {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	margin-bottom: 14px;
+}
+.aicc-operation-card__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 12px;
+	background: var(--aicc-bg);
+	color: var(--aicc-primary-bright);
+	border: 1px solid var(--aicc-line);
+	flex: 0 0 auto;
+}
+.aicc-operation-card__icon .dashicons {
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+}
+.aicc-operation-card__title {
+	margin: 0 0 4px;
+	color: var(--aicc-ink);
+	font-size: 15px;
+	font-weight: 800;
+}
+.aicc-operation-card__desc {
+	margin: 0;
+	color: var(--aicc-ink-muted);
+	font-size: 13px;
+	line-height: 1.55;
+}
+.aicc-operation-card__status {
+	display: inline-flex;
+	align-items: center;
+	margin: 2px 0 14px;
+	padding: 5px 9px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-primary-tint);
+	color: var(--aicc-primary);
+	font-size: 12px;
+	font-weight: 800;
+}
+.aicc-operation-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+	margin-top: 14px;
+}
+.aicc-op-btn {
+	border-radius: var(--aicc-radius-full) !important;
+	font-weight: 800 !important;
+	min-height: 36px !important;
+	padding: 5px 14px !important;
+}
+.aicc-op-btn--secondary {
+	background: #fff !important;
+	border-color: var(--aicc-primary-tint-border) !important;
+	color: var(--aicc-primary) !important;
+}
+.aicc-op-btn--secondary:hover,
+.aicc-op-btn--secondary:focus {
+	background: var(--aicc-primary-tint) !important;
+	border-color: var(--aicc-primary-bright) !important;
+	color: var(--aicc-primary) !important;
+}
+.aicc-op-field {
+	margin-top: 14px;
+}
+.aicc-op-field label {
+	display: block;
+	margin-bottom: 6px;
+	color: var(--aicc-ink);
+	font-size: 13px;
+	font-weight: 800;
+}
+.aicc-op-field select {
+	width: 100%;
+	max-width: 420px;
+	min-height: 38px;
+	border-radius: 8px;
+	border-color: var(--aicc-line);
+}
+.aicc-sync-status {
+	display: block;
+	margin-top: 14px;
+}
+.aicc-sync-progress {
+	/* K4 review finding (IMPORTANT): a plain min-width always wins
+	   over max-width in the box-model, so this 240px floor caused
+	   real horizontal overflow at 320px viewports (nested inside
+	   .aicc-operations/.aicc-operation-card padding leaves ~200px
+	   available there) -- reachable on a real first-run mobile
+	   sync. min(240px, 100%) keeps the same 240px floor everywhere
+	   it fits, but yields to the container's actual width instead
+	   of overflowing it. */
+	min-width: min(240px, 100%);
+	max-width: 100%;
+}
+.aicc-sync-progress__text {
+	margin-bottom: 7px;
+	color: var(--aicc-ink-muted);
+	font-size: 12px;
+	font-weight: 700;
+}
+.aicc-sync-progress__track {
+	height: 10px;
+	background: var(--aicc-line);
+	border-radius: var(--aicc-radius-full);
+	overflow: hidden;
+}
+.aicc-sync-progress__bar {
+	height: 100%;
+	width: 0%;
+	background: var(--aicc-gradient);
+	border-radius: var(--aicc-radius-full);
+	transition: width .2s var(--aicc-ease);
+}
+.aicc-op-helper {
+	margin: 12px 0 0;
+	color: var(--aicc-ink-muted);
+	font-size: 13px;
+	line-height: 1.55;
+}
+/* The static values that were style="" attributes in the page scripts and the history-import button. Two-class selectors so they win
+   over the one-class rules above exactly as an inline style did. */
+.aicc-op-helper.aicc-op-helper--error {
+	color: #dc2626;
+}
+.aicc-operation-card__actions.aicc-mt-10 {
+	margin-top: 10px;
+}
+.aicc-op-helper.aicc-mt-8 {
+	margin-top: 8px;
+}
+.aicc-is-hidden,
+.wp-core-ui .button.aicc-is-hidden {
+	display: none;
+}
+/* R2H addition: with search now unbounded by catalog size, the
+   preview grid itself is still server/JS-capped at 10 items (see
+   ajax_preview_recommendations() and admin-sync.js), but 10 full
+   result cards is still ~800px+ tall -- enough to push the rest of
+   the settings page down awkwardly. Desktop gets a bounded,
+   internally-scrollable panel (mouse/trackpad wheel scroll inside
+   a fixed-height box is a well-understood desktop pattern). Mobile
+   deliberately does NOT get an inner scroll region -- a short
+   scrollable box nested inside the page's own touch-scrolled body
+   is a known mobile usability trap (the "scroll within a scroll"
+   problem: a thumb swipe starting inside the box scrolls the box,
+   not the page, so the rest of the page reads as stuck) -- so on
+   narrow viewports this instead flows naturally in normal page
+   scroll, same as every other block on the page. */
+.aicc-preview-results {
+	margin-top: 16px;
+	max-height: 420px;
+	overflow-y: auto;
+}
+.aicc-preview-grid {
+	display: grid;
+	gap: 10px;
+}
+.aicc-preview-item {
+	display: grid;
+	grid-template-columns: 54px minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: center;
+	padding: 12px;
+	border: 1px solid var(--aicc-line);
+	border-radius: 12px;
+	background: var(--aicc-bg);
+}
+.aicc-preview-thumb {
+	width: 54px;
+	height: 54px;
+	border-radius: var(--aicc-radius-md);
+	background: var(--aicc-line);
+	overflow: hidden;
+}
+/* R2H closure fix: mobile-only "Show N more" control (see
+   admin-sync.js's own comment for the full rationale -- the
+   backend can return up to 50 results, so mobile needed a bounded
+   reveal pattern instead of either a nested-scroll box or
+   unbounded page growth). A real <button>, not a styled <div>, so
+   Tab/Enter/Space work with zero custom keyboard handling. Full
+   width to read as "reveal the rest of THIS list", not a generic
+   secondary action, and to give it a large, easy mobile tap
+   target. */
+.aicc-preview-show-more {
+	display: block;
+	width: 100%;
+	margin-top: 10px;
+	padding: 12px;
+	border: 1px solid var(--aicc-line);
+	border-radius: 12px;
+	background: var(--aicc-bg);
+	color: var(--aicc-ink);
+	font-size: 13px;
+	font-weight: 700;
+	text-align: center;
+	cursor: pointer;
+}
+.aicc-preview-show-more:hover {
+	background: var(--aicc-line);
+}
+.aicc-preview-show-more:focus-visible {
+	outline: 2px solid var(--aicc-accent, #22d3ee);
+	outline-offset: 2px;
+}
+.aicc-preview-thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.aicc-preview-name {
+	font-size: 13px;
+	font-weight: 800;
+	color: var(--aicc-ink);
+	line-height: 1.35;
+}
+.aicc-preview-meta {
+	margin-top: 4px;
+	color: var(--aicc-ink-muted);
+	font-size: 12px;
+}
+.aicc-preview-link {
+	white-space: nowrap;
+	font-weight: 700;
+	text-decoration: none;
+}
+.aicc-insights-note {
+	font-size: 13px;
+	color: var(--aicc-ink-soft);
+	margin: 0 0 8px;
+}
+/* ══ Performance / Insights dark analytics zone (Phase 2) ══════════════
+   Visual re-surface only: the wrapped markup, metrics, and logic are
+   unchanged. Overrides below re-tone the light-zone components for the
+   navy glass surface. Defined here (not in the performance style block)
+   because that block only prints when backend data loads. */
+.aicc-perf-zone {
+	position: relative;
+	overflow: hidden;
+	background: linear-gradient(160deg, var(--aicc-navy) 0%, var(--aicc-navy-soft) 55%, #0e2a4a 100%);
+	border-radius: var(--aicc-radius-lg);
+	padding: 28px 30px 32px;
+	margin: 26px 0 30px;
+	color: #fff;
+	box-shadow: 0 18px 42px rgba(11, 18, 32, .35);
+}
+/* Ambient gradient glows - decorative only */
+.aicc-perf-zone::before,
+.aicc-perf-zone::after {
+	content: "";
+	position: absolute;
+	border-radius: 50%;
+	pointer-events: none;
+}
+.aicc-perf-zone::before {
+	inset: -140px auto auto -100px;
+	width: 360px;
+	height: 360px;
+	background: radial-gradient(circle, rgba(37, 99, 235, .22) 0%, rgba(37, 99, 235, 0) 70%);
+}
+.aicc-perf-zone::after {
+	inset: auto -120px -160px auto;
+	width: 380px;
+	height: 380px;
+	background: radial-gradient(circle, rgba(34, 211, 238, .14) 0%, rgba(34, 211, 238, 0) 70%);
+}
+.aicc-perf-zone__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+	padding: 5px 10px;
+	border-radius: var(--aicc-radius-full);
+	background: rgba(255,255,255,.1);
+	color: var(--aicc-accent-soft);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+	position: relative;
+}
+.aicc-perf-zone__title {
+	position: relative;
+	margin: 0 0 18px;
+	color: #fff;
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: -.01em;
+}
+.aicc-perf-zone .notice {
+	position: relative;
+	border-radius: var(--aicc-radius-sm);
+}
+.aicc-perf-zone .aicc-perf-period { color: rgba(255,255,255,.55); position: relative; }
+.aicc-perf-zone .aicc-section-heading {
+	color: #fff;
+	border-bottom-color: rgba(255,255,255,.12);
+}
+.aicc-perf-zone .aicc-section-icon { color: var(--aicc-accent-soft); }
+/* Executive summary → glass panel with emerald accent */
+.aicc-perf-zone .aicc-summary {
+	background: rgba(255,255,255,.06);
+	border: 1px solid rgba(255,255,255,.1);
+	/* K6 review finding (IMPORTANT): border-left is a physical
+	   property -- stays on the visual left in RTL, i.e. the END
+	   edge, detached from the start-edge text it's meant to mark.
+	   border-inline-start is correct in RTL with no separate
+	   [dir="rtl"] override, matching this file's own established
+	   convention (see .aicc-momentum-row's identical fix). */
+	border-inline-start: 4px solid var(--aicc-secondary);
+	backdrop-filter: blur(16px);
+}
+.aicc-perf-zone .aicc-summary__icon { color: #6ee7b7; }
+.aicc-perf-zone .aicc-summary__title { color: #6ee7b7; }
+.aicc-perf-zone .aicc-summary__text { color: rgba(255,255,255,.85); }
+/* Metric cards → dark glass */
+.aicc-perf-zone .aicc-card {
+	background: rgba(255,255,255,.06);
+	border-color: rgba(255,255,255,.12);
+	backdrop-filter: blur(16px);
+}
+.aicc-perf-zone .aicc-card:hover {
+	border-color: rgba(255,255,255,.28);
+	box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.aicc-perf-zone .aicc-card__label { color: rgba(255,255,255,.65); }
+.aicc-perf-zone .aicc-card__value { color: #fff; }
+.aicc-perf-zone .aicc-card__subtitle { color: rgba(255,255,255,.55); }
+.aicc-perf-zone .aicc-card--ai { border-top-color: var(--aicc-secondary); }
+.aicc-perf-zone .aicc-card--shopping {
+	background: rgba(37, 99, 235, .14);
+	border-top-color: var(--aicc-primary-bright);
+}
+.aicc-perf-zone .aicc-card--shopping .aicc-card__label { color: var(--aicc-accent-soft); }
+.aicc-perf-zone .aicc-card--shopping:hover {
+	border-color: rgba(255,255,255,.28);
+	box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.aicc-perf-zone .aicc-card--hero {
+	background: rgba(16, 185, 129, .1);
+	border-color: rgba(16, 185, 129, .25);
+	border-top-color: var(--aicc-secondary);
+}
+.aicc-perf-zone .aicc-card--hero:hover {
+	border-color: rgba(110, 231, 183, .5);
+	box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.aicc-perf-zone .aicc-card--hero .aicc-card__label { color: #6ee7b7; }
+.aicc-perf-zone .aicc-card--hero .aicc-card__value { color: #fff; }
+.aicc-perf-zone .aicc-card--hero-primary {
+	border: 1px solid rgba(255,255,255,.14);
+}
+/* Pre-cutover merchant-truth patch: the dark zone's own
+   .aicc-perf-zone .aicc-card__subtitle rule above would otherwise
+   win over the light-theme .aicc-card--unavailable rule at equal
+   specificity by source order alone -- pin it explicitly instead
+   of relying on that. */
+.aicc-perf-zone .aicc-card--unavailable .aicc-card__subtitle { color: #fbbf24; }
+.aicc-perf-zone .aicc-tip { background: rgba(255,255,255,.25); color: #fff; }
+/* Merchant Insights on dark */
+.aicc-perf-zone .aicc-insights-context { color: rgba(255,255,255,.6); }
+.aicc-perf-zone .aicc-insights-context .dashicons { color: rgba(255,255,255,.5) !important; }
+.aicc-perf-zone .aicc-insights-note { color: rgba(255,255,255,.65); }
+.aicc-perf-zone .aicc-insights-featured-label {
+	background: rgba(255,255,255,.1);
+	color: var(--aicc-accent-soft);
+}
+.aicc-perf-zone .aicc-insight-card {
+	position: relative;
+	background: rgba(255,255,255,.06);
+	border-color: rgba(255,255,255,.12);
+	backdrop-filter: blur(16px);
+}
+.aicc-perf-zone .aicc-insight-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.aicc-perf-zone .aicc-insight-card--featured {
+	border-color: rgba(255,255,255,.2);
+	box-shadow: 0 10px 32px rgba(37, 99, 235, .25);
+}
+/* Gradient accent bar on the featured (Top AI Recommendation) card.
+   K6 review finding (IMPORTANT): left:0 is a physical property --
+   same start-edge-detachment problem as .aicc-summary's own
+   border-left fix above. inset-inline-start is correct in RTL
+   with no separate [dir="rtl"] override. */
+.aicc-perf-zone .aicc-insight-card--featured::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 0;
+	top: 14px;
+	bottom: 14px;
+	width: 3px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-gradient);
+}
+.aicc-perf-zone .aicc-insight-card--featured:hover { box-shadow: 0 12px 36px rgba(37, 99, 235, .32); }
+.aicc-perf-zone .aicc-insight-card__title,
+.aicc-perf-zone .aicc-insight-card__subject { color: #fff; }
+.aicc-perf-zone .aicc-insight-card__desc { color: rgba(255,255,255,.72); }
+.aicc-perf-zone .aicc-metric-chip {
+	background: rgba(255,255,255,.07);
+	border-color: rgba(255,255,255,.12);
+}
+.aicc-perf-zone .aicc-metric-chip__label { color: rgba(255,255,255,.6); }
+.aicc-perf-zone .aicc-metric-chip__value { color: #fff; }
+.aicc-perf-zone .aicc-insight-card__action {
+	background: rgba(245, 158, 11, .14);
+	border-inline-start-color: #f59e0b;
+}
+.aicc-perf-zone .aicc-insight-card__action-label { color: #fcd34d; }
+.aicc-perf-zone .aicc-insight-card__action-label .dashicons { color: #fcd34d !important; }
+.aicc-perf-zone .aicc-insight-card__action-text { color: #fef3c7; }
+.aicc-perf-zone .aicc-insights-toggle {
+	background: rgba(255,255,255,.08);
+	border-color: rgba(255,255,255,.25);
+	color: #fff;
+	box-shadow: none;
+}
+.aicc-perf-zone .aicc-insights-toggle:hover,
+.aicc-perf-zone .aicc-insights-toggle:focus,
+.aicc-perf-zone .aicc-insights-toggle:focus-visible {
+	background: rgba(255,255,255,.16);
+	border-color: rgba(255,255,255,.4);
+	box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+.aicc-perf-zone .aicc-insight-empty {
+	background: rgba(255,255,255,.06);
+	border-color: rgba(255,255,255,.12);
+}
+/* Active-Copilt round: Culture of Consumption prototype card.
+   Lives inside .aicc-perf-zone's dark gradient, so it reuses the
+   SAME translucent-white on-dark pattern as .aicc-insight-empty
+   just above -- not a new visual language. Logical properties
+   (padding-inline/-block, text-align: start) make it RTL-correct
+   with no separate [dir="rtl"] override, same approach as the
+   Copilt Signal Card. */
+.aicc-consumption-insight {
+	position: relative;
+	margin-block-start: 18px;
+	padding-block: 18px;
+	padding-inline: 20px;
+	background: rgba(255,255,255,.06);
+	border: 1px solid rgba(255,255,255,.12);
+	border-radius: var(--aicc-radius-md);
+}
+.aicc-consumption-insight__eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: rgba(255,255,255,.6);
+	margin-block-end: 10px;
+	text-align: start;
+}
+.aicc-consumption-insight__question {
+	margin: 0 0 6px;
+	font-size: 14px;
+	font-weight: 700;
+	color: #fff;
+	text-align: start;
+}
+.aicc-consumption-insight__body {
+	margin: 0 0 8px;
+	font-size: 13px;
+	color: rgba(255,255,255,.85);
+	text-align: start;
+}
+.aicc-consumption-insight__action {
+	margin: 0 0 10px;
+	font-size: 12px;
+	color: rgba(255,255,255,.72);
+	text-align: start;
+}
+.aicc-consumption-insight__note {
+	margin: 0;
+	font-size: 11px;
+	color: rgba(255,255,255,.5);
+	text-align: start;
+}
+.aicc-perf-zone .aicc-insight-empty__icon { color: rgba(255,255,255,.6); }
+.aicc-perf-zone .aicc-insight-empty__title { color: #fff; }
+.aicc-perf-zone .aicc-insight-empty__text { color: rgba(255,255,255,.72); }
+.aicc-perf-zone .aicc-insight-empty__bar { background: rgba(255,255,255,.15); }
+.aicc-perf-zone .aicc-insight-empty__count { color: rgba(255,255,255,.7); }
+/* Debug disclosure (debug mode only) */
+.aicc-perf-zone details summary,
+.aicc-perf-zone details p { color: rgba(255,255,255,.6) !important; }
+/* Zone title row with honest status pill (Phase 5A) */
+.aicc-perf-zone__titlerow {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin: 0 0 18px;
+}
+.aicc-perf-zone__titlerow .aicc-perf-zone__title { margin: 0; }
+/* Premium empty/waiting/error panels inside the analytics zone */
+.aicc-zone-empty {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	background: rgba(255,255,255,.06);
+	border: 1px solid rgba(255,255,255,.12);
+	border-radius: var(--aicc-radius-md);
+	padding: 22px 24px;
+	backdrop-filter: blur(16px);
+}
+.aicc-zone-empty__icon {
+	font-size: 24px;
+	width: 24px;
+	height: 24px;
+	color: var(--aicc-accent-soft);
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+.aicc-zone-empty__title {
+	font-size: 15px;
+	font-weight: 700;
+	color: #fff;
+	margin: 0 0 6px;
+}
+.aicc-zone-empty__text {
+	font-size: 13px;
+	color: rgba(255,255,255,.75);
+	line-height: 1.6;
+	margin: 0;
+	max-width: 640px;
+}
+.aicc-zone-empty .button { margin-top: 14px; }
+/* Inline next-step link on status items */
+.aicc-status-item__action {
+	display: inline-block;
+	margin-top: 6px;
+	font-size: 12px;
+	font-weight: 700;
+	text-decoration: none;
+	color: var(--aicc-primary);
+}
+.aicc-status-item__action:hover { text-decoration: underline; }
+/* Quiet next-step link on insight cards */
+.aicc-perf-zone .aicc-insight-card__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-top: 12px;
+	font-size: 12px;
+	font-weight: 700;
+	text-decoration: none;
+	color: var(--aicc-accent-soft);
+}
+.aicc-perf-zone .aicc-insight-card__link:hover {
+	text-decoration: underline;
+	color: #fff;
+}
+/* Bundle insights: one link per product, wrapping cleanly */
+.aicc-perf-zone .aicc-insight-card__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	margin-top: 12px;
+}
+.aicc-perf-zone .aicc-insight-card__links .aicc-insight-card__link { margin-top: 0; }
+/* ── Getting Started checklist (Phase 3) ── */
+.aicc-setup-guide {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-lg);
+	padding: 22px 26px;
+	margin: 0 0 22px;
+	box-shadow: var(--aicc-shadow-card);
+}
+.aicc-setup-guide__head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	margin-bottom: 14px;
+}
+.aicc-setup-guide__title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--aicc-ink);
+}
+.aicc-setup-guide__progress {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--aicc-ink-soft);
+	font-variant-numeric: tabular-nums;
+}
+.aicc-setup-steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 4px;
+}
+.aicc-setup-step {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 10px 12px;
+	border-radius: var(--aicc-radius-md);
+}
+.aicc-setup-step--next {
+	background: var(--aicc-primary-tint);
+	border: 1px solid var(--aicc-primary-tint-border);
+}
+.aicc-setup-step__mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: var(--aicc-neutral-bg);
+	color: var(--aicc-ink-muted);
+	font-size: 12px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.aicc-setup-step--next .aicc-setup-step__mark {
+	background: var(--aicc-gradient);
+	color: #fff;
+}
+.aicc-setup-step--done .aicc-setup-step__mark {
+	background: var(--aicc-success-bg);
+	color: var(--aicc-success-text);
+}
+.aicc-setup-step__mark .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+.aicc-setup-step__body {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.aicc-setup-step__label {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--aicc-ink);
+}
+.aicc-setup-step--done .aicc-setup-step__label { color: var(--aicc-ink-muted); }
+.aicc-setup-step__hint {
+	font-size: 12px;
+	color: var(--aicc-ink-soft);
+	line-height: 1.45;
+}
+.aicc-setup-step__status {
+	flex: 0 0 auto;
+	padding: 3px 9px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-success-bg);
+	color: var(--aicc-success-text);
+	font-size: 11px;
+	font-weight: 700;
+}
+.aicc-setup-step__link {
+	flex: 0 0 auto;
+	font-size: 12px;
+	font-weight: 700;
+	text-decoration: none;
+	color: var(--aicc-primary);
+	padding: 5px 12px;
+	border-radius: var(--aicc-radius-full);
+	border: 1px solid var(--aicc-primary-tint-border);
+	background: #fff;
+}
+.aicc-setup-step__link:hover { background: var(--aicc-primary-tint); }
+.aicc-setup-step__link--primary {
+	background: var(--aicc-gradient);
+	border-color: transparent;
+	color: #fff;
+	box-shadow: var(--aicc-shadow-glow);
+}
+.aicc-setup-step__link--primary:hover { background: var(--aicc-gradient); color: #fff; }
+/* ── Store Operations tiers (Phase 3) ── */
+.aicc-ops-subhead {
+	margin: 20px 0 12px;
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.aicc-ops-subhead__title {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	/* UX Refinement Program (accessibility finding, live-confirmed via
+	   axe-core): --aicc-ink-soft (#64748b) on this row's #f0f0f0
+	   background measures ~4.2:1 -- below WCAG AA's 4.5:1 floor for
+	   text this small (12px, under the large-text threshold either
+	   way). --aicc-ink-muted is an existing token one step darker in
+	   this same three-tier ink scale (~6.9:1 here) -- no new color
+	   introduced. */
+	color: var(--aicc-ink-muted);
+}
+.aicc-ops-subhead__hint {
+	margin: 0;
+	font-size: 12px;
+	color: var(--aicc-ink-muted);
+}
+.aicc-operation-card--primary { border-color: var(--aicc-primary-tint-border); }
+.aicc-operation-card--primary .aicc-operation-card__icon {
+	background: var(--aicc-gradient);
+	border-color: transparent;
+	color: #fff;
+}
+.aicc-operation-card--maintenance {
+	padding: 16px 18px;
+	box-shadow: none;
+	background: var(--aicc-bg);
+}
+.aicc-operation-card--maintenance .aicc-operation-card__icon {
+	width: 32px;
+	height: 32px;
+	border-radius: var(--aicc-radius-md);
+	color: var(--aicc-ink-muted);
+}
+.aicc-operation-card--maintenance .aicc-operation-card__icon .dashicons {
+	font-size: 17px;
+	width: 17px;
+	height: 17px;
+}
+.aicc-operation-card--maintenance .aicc-operation-card__title { font-size: 14px; }
+/* Product Data Export Final Product/Data Verification round: compact,
+   intentional horizontal layout on desktop -- title+description on
+   the left, controls (date range, product count, export action) in
+   one row on the right -- stacking to a single column at 960px (the
+   same breakpoint .aicc-operations-grid already collapses at,
+   below), so 768px and narrower always render the stacked form. */
+.aicc-export-card__body {
+	display: flex;
+	/* DX7 review finding: align-items: center vertically centered
+	   the controls block (label+select+button, short) against the
+	   full height of the intro block (icon+title+description+note,
+	   tall) -- on desktop this left "Date range" landing roughly
+	   level with the description text instead of the title,
+	   reading as a mild optical misalignment. flex-start top-aligns
+	   both blocks so the controls line up with the card's own
+	   heading, matching every other operation-card's head/actions
+	   alignment convention. */
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 20px 28px;
+	flex-wrap: wrap;
+}
+.aicc-export-card__intro {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	flex: 1 1 280px;
+	min-width: 0;
+}
+.aicc-export-card__note {
+	margin: 8px 0 0;
+	color: var(--aicc-ink-muted);
+	font-size: 12px;
+	line-height: 1.6;
+}
+.aicc-export-card__controls {
+	display: flex;
+	align-items: flex-end;
+	gap: 16px;
+	flex-wrap: wrap;
+	flex: 0 0 auto;
+}
+.aicc-export-card__field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.aicc-export-card__field label {
+	color: var(--aicc-ink);
+	font-size: 13px;
+	font-weight: 800;
+	white-space: nowrap;
+}
+.aicc-export-card__field select {
+	min-height: 38px;
+	border-radius: 8px;
+	border-color: var(--aicc-line);
+	width: auto;
+	min-width: 150px;
+}
+.aicc-export-card__count {
+	color: var(--aicc-ink-muted);
+	font-size: 13px;
+	font-weight: 700;
+	white-space: nowrap;
+	padding-bottom: 8px;
+}
+/* ── Brand primary buttons - signature gradient, scoped to this page only ── */
+.aicc-admin-page .button-primary {
+	background: linear-gradient(100deg, var(--aicc-primary-bright), var(--aicc-secondary)) !important;
+	border-color: transparent !important;
+	border-radius: var(--aicc-radius-full) !important;
+	color: #fff !important;
+	font-weight: 600;
+	text-shadow: none !important;
+	box-shadow: var(--aicc-shadow-glow);
+	transition: transform .3s var(--aicc-ease), box-shadow .3s var(--aicc-ease);
+}
+.aicc-admin-page .button-primary:hover,
+.aicc-admin-page .button-primary:focus {
+	background: linear-gradient(100deg, #1d4ed8, var(--aicc-secondary-bright)) !important;
+	color: #fff !important;
+	transform: translateY(-1px);
+	box-shadow: 0 12px 26px -6px rgba(37, 99, 235, .65);
+}
+.aicc-admin-page .button-primary:active { transform: translateY(0); }
+.aicc-admin-page .button-primary[disabled],
+.aicc-admin-page .button-primary:disabled,
+.aicc-admin-page .button-primary.disabled {
+	background: #94a3b8 !important;
+	border-color: transparent !important;
+	color: #fff !important;
+	box-shadow: none !important;
+	transform: none !important;
+}
+/* ── Accessibility: visible keyboard focus for every control on the page ── */
+.aicc-admin-page a:focus-visible,
+.aicc-admin-page button:focus-visible,
+.aicc-admin-page .button:focus-visible,
+.aicc-admin-page input:focus-visible,
+.aicc-admin-page select:focus-visible,
+.aicc-admin-page summary:focus-visible,
+.aicc-admin-page [tabindex]:focus-visible {
+	outline: 2px solid var(--aicc-accent);
+	outline-offset: 2px;
+}
+/* ── Data typography - fixed-width digits stop metric jitter ── */
+.aicc-card__value,
+.aicc-metric-chip__value,
+.aicc-health-score__value,
+.aicc-insight-empty__count,
+.aicc-code-line {
+	font-family: var(--aicc-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+/* ── Admin notices, brand-toned (placement and behavior unchanged) ── */
+.aicc-admin-page .notice {
+	border-radius: var(--aicc-radius-sm);
+	box-shadow: var(--aicc-shadow-card);
+}
+/* ── Reduced motion: collapse all plugin animation and transitions ── */
+@media (prefers-reduced-motion: reduce) {
+	.aicc-admin-page *,
+	.aicc-admin-page *::before,
+	.aicc-admin-page *::after {
+		animation-duration: .01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: .01ms !important;
+	}
+}
+/* ── Recommendation Engine v2 (B6): Merchant Overrides / Scoring Config ── */
+.aicc-mk-panel {
+	margin-top: 18px;
+}
+.aicc-mk-form {
+	margin-bottom: 18px;
+	padding-bottom: 18px;
+	border-block-end: 1px solid var(--aicc-line);
+}
+.aicc-mk-grid,
+.aicc-scoring-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+	margin-bottom: 12px;
+}
+.aicc-mk-form textarea {
+	width: 100%;
+	max-width: 480px;
+}
+.aicc-override-list {
+	display: grid;
+	gap: 10px;
+}
+/* R2H closure addendum fix: found live at 320px -- a saved rule's
+   badge + description + Remove button, all on one `flex-wrap:
+   nowrap` (the default) line, forced this row (and the whole
+   page) wider than the viewport once the description text got
+   long enough (e.g. once expiry text was added -- see below).
+   Same underlying class of bug as the U12 CSS Grid min-content
+   finding earlier this round, in a flexbox context instead:
+   `flex-wrap: wrap` lets the row break onto multiple lines
+   instead of forcing itself wider, and `min-width: 0` on the
+   description span (below) lets its OWN text wrap internally
+   instead of sizing to its unwrapped min-content width. */
+.aicc-override-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-sm);
+	padding: 10px 14px;
+}
+.aicc-override-row__desc {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 13px;
+	color: var(--aicc-ink);
+}
+/* R2H closure addendum (Section L/K finding): an expired rule
+   previously looked identical to an active one in this list --
+   no date shown at all. Muted, non-alarming treatment (a merchant
+   removing/renewing an expired rule is routine housekeeping, not
+   an error state) -- deliberately does NOT reuse the danger/red
+   token, to avoid implying something is broken. */
+.aicc-override-row__expiry {
+	color: var(--aicc-ink-muted);
+	font-size: 12px;
+}
+.aicc-override-row__expiry--expired {
+	color: var(--aicc-warn-text, #b45309);
+	font-weight: 600;
+}
+.aicc-override-row--expired {
+	opacity: .75;
+}
+/* R2H closure addendum: static, always-present per-action legend
+   (Section I) -- works with JS disabled, unlike a JS-only
+   explainer would. Compact enough not to dominate the field
+   (Section G's "not technical/developer-oriented" requirement). */
+.aicc-override-action-legend {
+	list-style: none;
+	margin: 8px 0 0;
+	padding: 0;
+	font-size: 11px;
+	line-height: 1.6;
+	color: var(--aicc-ink-muted);
+}
+.aicc-override-action-legend strong {
+	color: var(--aicc-ink-soft);
+}
+/* R2H closure addendum: live rule-summary sentence (Section J).
+   Empty (and collapsed to zero height, via :empty) until
+   admin-sync.js has enough real field values to compose an
+   accurate sentence -- never shows a placeholder/guessed summary. */
+.aicc-override-summary {
+	margin: 0 0 14px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	font-size: 13px;
+	color: var(--aicc-ink);
+}
+.aicc-override-summary:empty {
+	display: none;
+	margin: 0;
+	padding: 0;
+	border: none;
+}
+.aicc-mk-form .aicc-op-field input[type="date"],
+.aicc-mk-form .aicc-op-field input[type="number"] {
+	width: 100%;
+	max-width: 220px;
+}
+/* ── PR4a: Trend Intelligence Dashboard Foundation (2026-08-13) -- a deliberately narrower slice than the RFC's original PR4, see class-aicc-trend-intelligence.php's own doc-comment ──
+   Deliberately reuses .aicc-mk-panel/.aicc-mk-grid/.aicc-op-field/
+   .aicc-op-helper/.aicc-override-list/.aicc-override-row/
+   .aicc-status-badge/.aicc-zone-empty above wherever the shape
+   already matches -- only genuinely new element shapes (subheads,
+   the Trend Explorer result card, the per-row action cluster) get
+   new rules here. */
+.aicc-trend-subhead {
+	margin: 20px 0 8px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--aicc-ink);
+}
+.aicc-trend-subhead--minor {
+	margin-top: 16px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--aicc-ink-muted, var(--aicc-ink));
+}
+.aicc-trend-explorer #aicc-trend-query {
+	width: 100%;
+}
+#aicc-trend-result {
+	margin-top: 14px;
+}
+.aicc-trend-result-card {
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-sm);
+	padding: 14px 16px;
+}
+.aicc-trend-result-card__score {
+	font-size: 15px;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+.aicc-trend-result-card__note {
+	font-size: 12px;
+	color: var(--aicc-ink-muted, var(--aicc-ink));
+	margin: 4px 0 0;
+}
+.aicc-trend-idea-row {
+	flex-wrap: wrap;
+}
+.aicc-trend-idea-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	flex: 0 0 auto;
+}
+.aicc-trend-transition-form,
+.aicc-trend-action-form {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+}
+.aicc-trend-unavailable-note {
+	margin-top: 18px;
+	padding-top: 12px;
+	border-block-start: 1px solid var(--aicc-line);
+}
+/* ── PR4b: Authoritative Dashboard Data Integration (2026-08-27) --
+   reuses every rule above (.aicc-trend-subhead*, .aicc-override-list/
+   -row/-row__desc, .aicc-status-badge*, .aicc-trend-idea-row/-actions,
+   .aicc-trend-action-form, .aicc-op-helper) for the 3 new sections
+   (trend-query history, watchlist, Market Pulse) -- only the pagination
+   links and the Market Pulse coverage note are genuinely new shapes. */
+.aicc-trend-pagination {
+	margin-top: 10px;
+	display: flex;
+	gap: 8px;
+}
+.aicc-trend-coverage-note {
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-sm);
+	padding: 10px 14px;
+	margin-bottom: 12px;
+}
+@media (max-width: 960px) {
+	.aicc-trend-idea-row {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.aicc-trend-idea-actions {
+		width: 100%;
+	}
+	.aicc-hero__grid {
+		grid-template-columns: 1fr;
+	}
+	/* R2H closure addendum: the Merchant Overrides rule-builder
+	   grid (and the unrelated Ranking Configuration capability
+	   grid that shares this same class) never had a mobile
+	   override at all -- both stayed a fixed 2-column grid down
+	   to 320px, squeezing product-search comboboxes, the date
+	   input, and the action legend into unreadably narrow
+	   columns. Single-column stacking, matching every other
+	   settings grid's own existing mobile treatment below. */
+	.aicc-mk-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.aicc-health-score {
+		justify-self: stretch;
+		width: auto;
+		min-height: 128px;
+	}
+	/* R2H fix (independent release-blocker-skeptic reviewer finding,
+	   U12): a bare `1fr` track (equivalent to `minmax(auto, 1fr)`)
+	   sizes itself to its content's min-content width, NOT the
+	   container's available width -- if any card sharing this
+	   single-column track contains content wide enough (e.g. an
+	   unbreakable string), the whole track, and every card in it,
+	   overflows the actual viewport. Confirmed live at 375px: the
+	   "Product Catalog" card (content this round never touched)
+	   exhibited the identical overflow as "Recommendation Preview"
+	   (this round's own card), proving the root cause is this
+	   shared grid rule, not new content in either card specifically.
+	   `.aicc-preview-item` two lines below already uses the correct
+	   `minmax(0, 1fr)` pattern -- this brings these four classes in
+	   line with that same already-established, already-correct
+	   in-file convention, rather than leaving four confirmed
+	   instances of the same bug next to one already-fixed one. */
+	.aicc-settings-grid,
+	.aicc-status-list,
+	.aicc-choice-grid,
+	.aicc-operations-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.aicc-preview-item {
+		grid-template-columns: 54px minmax(0, 1fr);
+	}
+	.aicc-preview-link {
+		grid-column: 2;
+	}
+	.aicc-preview-results {
+		max-height: none;
+		overflow-y: visible;
+	}
+	/* R2H closure fix: companion to the initial-N + "Show more"
+	   logic in admin-sync.js, which decides which items get this
+	   class using the SAME `max-width: 960px` breakpoint as this
+	   block (evaluated via matchMedia at render time), so the two
+	   stay in sync by construction. Removed by JS on click, not
+	   toggled by a second wrapper class -- simplest state that
+	   still satisfies "reveal, don't re-hide". */
+	.aicc-preview-item--extra {
+		display: none;
+	}
+	/* Recommendation Strategy's 3-column preset grid (see the
+	   unconditional #aicc-scoring-preset-grid rule earlier in
+	   this file) collapses to a single column here, alongside
+	   every other settings grid's own mobile treatment above --
+	   an ID selector, so this single rule alone is enough to win
+	   regardless of the two rules' relative source order. */
+	#aicc-scoring-preset-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* Product Data Export Final Product/Data Verification round:
+	   below the breakpoint .aicc-operations-grid itself already
+	   collapses at (above), the export card's horizontal
+	   title/description-left, controls-right layout no longer has
+	   room to stay side-by-side -- stack to a single column, and
+	   let the form's own field/count/button stack full-width in
+	   source order (date range, then product count, then the
+	   export button), matching every other settings form's mobile
+	   treatment on this page. */
+	.aicc-export-card__body {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	/* Real bug, caught by rendering at 480px (not by 320/375, where
+	   the intro text happens to wrap across enough lines to exceed
+	   280px naturally, masking it): .aicc-export-card__intro's
+	   `flex: 1 1 280px` sets flex-basis: 280px as a WIDTH hint for
+	   the desktop row layout above. Flipping flex-direction to
+	   column here makes the main axis vertical, so that same
+	   280px basis becomes a HEIGHT floor instead -- with no shrink
+	   pressure in an auto-height column container, the intro block
+	   stayed pinned at 280px tall even when its actual content
+	   (icon+title+desc+note) only needed ~166px, leaving ~114px of
+	   dead space above the date-range control. Resetting the basis
+	   to auto here lets the item's height follow its content again. */
+	.aicc-export-card__intro {
+		flex-basis: auto;
+	}
+	.aicc-export-card__controls {
+		align-items: stretch;
+		width: 100%;
+	}
+	/* DX8 review finding: only the <select> itself got width:100%
+	   here, not its parent .aicc-export-card__field -- so between
+	   ~400-900px the field's own column stayed content-width,
+	   leaving the "Date range" label sharing a row with
+	   .aicc-export-card__count (also content-width) while just the
+	   select dropped to its own full-width line below. Only masked
+	   at 320px, where .aicc-export-card__controls' own flex-wrap
+	   happened to force everything onto separate lines anyway. */
+	.aicc-export-card__field {
+		width: 100%;
+	}
+	.aicc-export-card__field select {
+		width: 100%;
+		min-width: 0;
+	}
+	.aicc-export-card__count {
+		padding-bottom: 0;
+	}
+	.aicc-export-card__controls .aicc-op-btn {
+		width: 100%;
+	}
+}
+/* R2F failure-isolation fix (release-blocker-skeptic finding):
+   moved here, unchanged, from its previous location inside
+   render_performance_section()'s own inline stylesheet (which is only
+   reached on that method's 'ok' path). Momentum/Catalog Quality/
+   Insights now render independently of that method's success or
+   failure (see render_independent_observability_sections()), so
+   their CSS must be available unconditionally too -- this function
+   is the one place already proven to run on every page load
+   regardless of any Backend call's outcome. Found by actually
+   rendering the MAIN FAIL / MOMENTUM OK scenario and seeing the
+   white-on-white bug (already fixed once, source-scoped) reappear
+   -- not visible from source review, since nothing about the CSS
+   itself changed; only which code paths could reach content that
+   needed it. */
+/* Stage 1B-R2 Momentum. Logical CSS properties throughout
+   (margin-inline-*, padding-inline-*, text-align: start) rather than
+   physical left/right -- the admin dashboard has NO existing RTL
+   layout support to inherit (confirmed: every other admin component
+   is documented "Not yet RTL-aware" in
+   docs/dashboard-component-classification-2026-07-30.md), so this is
+   built RTL-correct from the start rather than retrofitted. */
+.aicc-momentum-summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block-end: 16px;
+}
+.aicc-momentum-summary__stat {
+	font-size: 13px;
+	font-weight: 600;
+	padding: 6px 12px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-neutral-bg);
+	color: var(--aicc-neutral-text);
+}
+/* Git closure round (independent-review finding): each stat's new
+   "?" tooltip (see render_momentum_inline()) needs its own spacing --
+   this pill is not a flex container (no `gap` to inherit), unlike
+   .aicc-card__label's own tip placement. */
+.aicc-momentum-summary__stat .aicc-tip {
+	margin-inline-start: 6px;
+	vertical-align: middle;
+}
+.aicc-momentum-summary__stat--rising {
+	background: var(--aicc-success-bg);
+	color: var(--aicc-success-text);
+}
+.aicc-momentum-summary__stat--declining {
+	background: var(--aicc-danger-bg);
+	color: var(--aicc-danger-text);
+}
+.aicc-momentum-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-block-end: 20px;
+}
+.aicc-momentum-row {
+	display: flex;
+	gap: 12px;
+	padding: 14px;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md);
+	background: var(--aicc-bg);
+	/* Color is never the ONLY state signal (accessibility requirement) --
+	   the arrow icon + "Rising"/"Declining" text label both already
+	   carry the meaning; this border is a reinforcing cue, not the
+	   sole one. */
+	border-inline-start: 3px solid var(--aicc-line);
+}
+.aicc-momentum-row--rising {
+	border-inline-start-color: var(--aicc-success-text);
+}
+.aicc-momentum-row--declining {
+	border-inline-start-color: var(--aicc-danger-text);
+}
+.aicc-momentum-row__media {
+	flex: 0 0 48px;
+	width: 48px;
+	height: 48px;
+	border-radius: var(--aicc-radius-sm);
+	overflow: hidden;
+}
+.aicc-momentum-row__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.aicc-momentum-row__body {
+	flex: 1 1 auto;
+	min-width: 0; /* allow long product names to wrap/truncate instead of overflowing */
+}
+.aicc-momentum-row__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.aicc-momentum-row__name {
+	font-weight: 700;
+	color: var(--aicc-ink);
+	text-decoration: none;
+	overflow-wrap: anywhere; /* long/Hebrew product names must not force horizontal scroll */
+}
+.aicc-momentum-row__name:hover {
+	text-decoration: underline;
+}
+.aicc-momentum-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	padding: 3px 8px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-neutral-bg);
+	color: var(--aicc-neutral-text);
+}
+.aicc-momentum-row--rising .aicc-momentum-badge {
+	background: var(--aicc-success-bg);
+	color: var(--aicc-success-text);
+}
+.aicc-momentum-row--declining .aicc-momentum-badge {
+	background: var(--aicc-danger-bg);
+	color: var(--aicc-danger-text);
+}
+.aicc-momentum-badge .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+}
+.aicc-momentum-row__periods {
+	margin: 6px 0 0;
+	font-size: 12px;
+	color: var(--aicc-ink-soft);
+	/* Stage 1B-R2J fix (real human-observed defect): this rule
+	   previously also set `direction: ltr`, added back when this
+	   sentence was always untranslated English prose -- correct
+	   THEN (an LTR-structured sentence needs an LTR base direction
+	   for correct word order), but never re-verified against the
+	   FULL range of real Hebrew output once the string was
+	   translated (only spot-checked, per the removed comment's own
+	   account, for word ordering -- not for paragraph-level
+	   alignment). The actual defect: `text-align` was left unset
+	   specifically so this element would inherit "start" alignment
+	   -- but CSS `start`/`end` resolve relative to the element's
+	   OWN `direction`, not the page's. With `direction: ltr`
+	   forced here, inherited "start" silently became LEFT
+	   alignment for what is now genuine, fully right-to-left
+	   Hebrew prose -- confirmed via direct computed-style
+	   inspection (getComputedStyle returned direction:"ltr",
+	   textAlign:"start", i.e. visually left-aligned), not visible
+	   from a screenshot of a single line that happens to span the
+	   full card width. `unicode-bidi: isolate` alone (kept, no
+	   base-direction override) is sufficient protection for the
+	   embedded numbers/normalized-rate figure this sentence
+	   contains -- Hebrew's own bidi algorithm correctly embeds
+	   Western numerals inside RTL prose without help once the
+	   surrounding prose is itself genuinely RTL. */
+	unicode-bidi: isolate;
+}
+.aicc-momentum-row__note {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 8px 0 0;
+	font-size: 12px;
+	color: var(--aicc-warn-text);
+	text-align: start;
+}
+.aicc-momentum-row__note .dashicons {
+	flex: 0 0 auto;
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+	margin-block-start: 1px;
+}
+.aicc-momentum-row__suggestion {
+	margin: 8px 0 0;
+	font-size: 12px;
+	color: var(--aicc-ink-soft);
+	font-style: italic;
+	text-align: start;
+}
+/* R2H addition: native <details>/<summary> disclosure for the exact
+   date ranges (see render_momentum_product_row()) -- deliberately
+   plain/muted so it reads as optional secondary metadata, not a
+   fourth competing line of primary content.
+
+   R2H rendered-review finding, same white-on-white root cause as
+   the .aicc-insight-empty__* and .aicc-zone-empty__* overrides above:
+   the pre-existing "Debug disclosure (debug mode only)" rule
+   (`.aicc-perf-zone details summary, .aicc-perf-zone details p
+   { color: rgba(255,255,255,.6) !important; }`, written for an
+   unrelated debug feature) also matches any <details>/<summary> or
+   <p> nested in #aicc-momentum, since it lives inside
+   .aicc-perf-zone -- and its !important flag means specificity
+   alone can't beat it. Confirmed via the browser inspector's
+   "Matched Rules" cascade: the "Show exact dates" toggle and the
+   date text rendered fully invisible (white on this card's white
+   background). Not catchable by source review of this block
+   alone -- only found by actually rendering the page. Scoped to
+   #aicc-momentum (ID beats the ancestor rule's class-only
+   selector) AND flagged !important (required to beat the
+   ancestor rule's own !important) to restore real contrast. */
+#aicc-momentum .aicc-momentum-row__dates-details {
+	margin: 4px 0 0;
+	font-size: 11px;
+}
+#aicc-momentum .aicc-momentum-row__dates-details summary {
+	color: var(--aicc-ink-muted) !important;
+	cursor: pointer;
+	list-style: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+#aicc-momentum .aicc-momentum-row__dates-details summary::-webkit-details-marker {
+	display: none;
+}
+#aicc-momentum .aicc-momentum-row__dates-details-icon {
+	display: inline-block;
+	font-size: 9px;
+	transition: transform .15s ease;
+}
+/* Stage 1B-R2J fix (RTL reviewer finding, MINOR): a disclosure
+   triangle conventionally points toward the reading-forward
+   direction (where the content will expand) -- "▸" is correct for
+   LTR, but the same glyph in RTL points backward, away from the
+   text it precedes. `[dir="rtl"]` swaps it for the mirrored glyph;
+   the open-state rotation is unaffected (rotating either glyph
+   90 degrees still reads as "pointing down/expanded" in both
+   directions). */
+#aicc-momentum .aicc-momentum-row__dates-details-icon::before {
+	content: "▸";
+}
+[dir="rtl"] #aicc-momentum .aicc-momentum-row__dates-details-icon::before {
+	content: "◂";
+}
+#aicc-momentum .aicc-momentum-row__dates-details[open] .aicc-momentum-row__dates-details-icon {
+	transform: rotate(90deg);
+}
+#aicc-momentum .aicc-momentum-row__dates-details summary:focus-visible {
+	outline: 2px solid var(--aicc-accent, #22d3ee);
+	outline-offset: 2px;
+}
+#aicc-momentum .aicc-momentum-row__dates {
+	margin: 4px 0 0;
+	color: var(--aicc-ink-muted) !important;
+}
+/* R2H fix (human-observed release blocker): the previous mobile
+   override stacked a FULL-WIDTH, 120px-tall image banner above
+   every card's content -- confirmed via rendered screenshot as the
+   single biggest contributor to excessive per-card height on
+   mobile, especially since most stores' Momentum-flagged products
+   won't have had a professional lifestyle photo shot for this
+   specific placement, so this was very often a large, mostly-empty
+   placeholder box. Reverted to the SAME compact, inline thumbnail
+   used on desktop (48px, top-of-card next to the title, matching
+   Section 17/18's requested "small thumbnail + title" top row) --
+   no separate mobile media rule needed at all now; the base
+   .aicc-momentum-row__media rule above already applies unchanged
+   at every width. */
+/* R2V rendered-review finding: .aicc-insight-empty__* (the shared
+   "no order history yet" / "nothing significant to report" empty
+   state markup, reused as-is from Catalog Quality's convention) is
+   styled white-on-transparent by a `.aicc-perf-zone` ancestor rule
+   elsewhere on the page -- correct for whatever dark-background card
+   design that rule was written for, but #aicc-momentum is a plain
+   white .aicc-settings-card, so the inherited white text rendered
+   fully invisible (confirmed via computed-style inspection: title
+   color rgb(255,255,255) on a rgb(255,255,255) card). This was not
+   catchable by source review -- only found by actually rendering the
+   page. Scoped, higher-specificity override restores real contrast
+   using this file's own existing ink tokens.) */
+#aicc-momentum .aicc-insight-empty__icon {
+	color: var(--aicc-ink-muted);
+}
+#aicc-momentum .aicc-insight-empty__title {
+	color: var(--aicc-ink);
+}
+#aicc-momentum .aicc-insight-empty__text {
+	color: var(--aicc-ink-soft);
+}
+/* R2V rendered-review finding, same white-on-white root cause as
+   .aicc-insight-empty__* above, but on the SEPARATE .aicc-zone-empty__*
+   class family used by render_momentum_inline()'s backend-failure
+   branch ("Momentum can't be loaded right now") -- not caught by the
+   fix above since it only exercised the no-data/nothing-significant
+   states. Confirmed by rendering an actual isolated backend-failure
+   response: the icon showed with no visible title/text at all. */
+#aicc-momentum .aicc-zone-empty__icon {
+	color: var(--aicc-ink-muted);
+}
+#aicc-momentum .aicc-zone-empty__title {
+	color: var(--aicc-ink);
+}
+#aicc-momentum .aicc-zone-empty__text {
+	color: var(--aicc-ink-soft);
+}
+.aicc-trend-subhead__note {
+	margin: -4px 0 10px;
+	font-size: 12px;
+	color: var(--aicc-ink-muted);
+}
+/* Stage 1B-R2J fix (real human-observed defect, reported directly
+   against the live QA site): this rule used to also force
+   `direction: ltr` on every plain advisory sentence in this
+   section -- added back when these strings were still
+   untranslated English (correct then: an LTR sentence needs an
+   LTR base direction). The prior round's own re-verification after
+   translation checked word order and punctuation placement, but
+   not paragraph-level alignment -- `.aicc-momentum-row__note` and
+   `.aicc-momentum-row__suggestion` both separately declare
+   `text-align: start`, and `start` resolves relative to the
+   element's OWN `direction`. Forcing `direction: ltr` here silently
+   turned that into LEFT alignment for what is now genuine Hebrew
+   prose -- confirmed via direct computed-style inspection on the
+   live site (direction:"ltr", textAlign:"start" on real Hebrew
+   text), the same root cause as .aicc-momentum-row__periods above,
+   just not caught in that earlier round's own verification pass.
+   Removing the direction override lets these correctly inherit
+   direction:rtl from <html dir="rtl">, resolving "start" to right
+   as intended. #aicc-settings-subtitle is a SHARED class used by
+   every other settings card's header on this page -- this
+   selector list stays scoped to #aicc-momentum so removing the
+   override cannot alter Catalog Quality's or Trend Intelligence's
+   own subtitle rendering (neither of which had this bug: their
+   subtitles never had a #aicc-momentum-scoped override forcing
+   direction:ltr on them in the first place). */
+
+/* ===== shared toggle / insights / overrides (render_shared_toggle_assets) ===== */
+/* ── Period label ────────────────────────────────────────────────────── */
+.aicc-perf-period {
+	font-size: 12px;
+	color: var(--aicc-ink-soft);
+	font-weight: 500;
+	margin: 0 0 16px;
+}
+
+/* ── Executive Summary ───────────────────────────────────────────────── */
+.aicc-summary {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+	border: 1px solid #a7f3d0;
+	/* K6 review finding (IMPORTANT): see .aicc-perf-zone .aicc-summary's
+	   identical fix above -- border-inline-start is RTL-correct with
+	   no separate [dir="rtl"] override needed. */
+	border-inline-start: 4px solid #10b981;
+	border-radius: 12px;
+	padding: 18px 20px;
+	margin-bottom: 28px;
+}
+.aicc-summary__icon {
+	color: var(--aicc-secondary-bright);
+	font-size: 22px;
+	width: 22px;
+	height: 22px;
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+.aicc-summary__body { flex: 1 1 auto; }
+.aicc-summary__title {
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	color: var(--aicc-secondary-bright);
+	margin-bottom: 8px;
+}
+.aicc-summary__text {
+	font-size: 13.5px;
+	color: var(--aicc-ink);
+	line-height: 1.6;
+	margin: 0 0 4px;
+}
+.aicc-summary__text:last-child { margin-bottom: 0; }
+
+/* ── Section headings ────────────────────────────────────────────────── */
+.aicc-section-heading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--aicc-ink);
+	margin: 36px 0 16px;
+	padding-bottom: 10px;
+	border-bottom: 2px solid var(--aicc-line);
+}
+.aicc-section-heading--first { margin-top: 4px; }
+.aicc-section-icon {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	color: var(--aicc-ink-muted);
+	flex-shrink: 0;
+}
+.aicc-engagement-badge {
+	font-size: 11px;
+	font-weight: 600;
+	padding: 3px 10px;
+	border-radius: var(--aicc-radius-full);
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* ── Card rows ───────────────────────────────────────────────────────── */
+.aicc-cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.aicc-cards--hero {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin-bottom: 14px;
+}
+
+/* ── Base card ───────────────────────────────────────────────────────── */
+.aicc-card {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md);
+	padding: 16px 18px 14px;
+	flex: 1 1 150px;
+	max-width: 210px;
+	box-sizing: border-box;
+	transition: box-shadow .25s var(--aicc-ease), border-color .25s var(--aicc-ease);
+}
+.aicc-card:hover {
+	box-shadow: 0 2px 12px rgba(0,0,0,.07);
+	border-color: #cbd5e1;
+}
+.aicc-card--ai { border-top: 3px solid var(--aicc-secondary); }
+
+/* Shopping Impact accent */
+.aicc-card--shopping {
+	border-top: 3px solid var(--aicc-primary-bright);
+	background: var(--aicc-primary-tint);
+}
+.aicc-card--shopping .aicc-card__label { color: var(--aicc-primary); }
+.aicc-card--shopping:hover { border-color: var(--aicc-primary-bright); box-shadow: 0 2px 12px rgba(37,99,235,.1); }
+
+/* ── Hero cards ──────────────────────────────────────────────────────── */
+.aicc-card--hero {
+	padding: 22px 22px 18px;
+	flex: 1 1 180px;
+	max-width: 280px;
+	border: 1px solid #a7f3d0;
+	border-top: 4px solid #10b981;
+	background: linear-gradient(150deg, #ecfdf5 0%, #f8fafc 100%);
+	border-radius: 12px;
+}
+.aicc-card--hero:hover {
+	box-shadow: 0 4px 16px rgba(16,185,129,.18);
+	border-color: #6ee7b7;
+}
+.aicc-card--hero .aicc-card__label { color: #047857; font-size: 10px; }
+.aicc-card--hero .aicc-card__value { font-size: 36px; color: #064e3b; }
+
+/* Primary hero card - Associated Revenue is the dominant metric */
+.aicc-card--hero-primary {
+	flex: 2 1 260px;
+	max-width: 380px;
+	border: none;
+	border-radius: 12px;
+	background: linear-gradient(135deg, #0b1220 0%, #134e4a 60%, #059669 100%);
+	padding: 26px 26px 22px;
+}
+.aicc-card--hero-primary .aicc-card__label { color: rgba(255,255,255,.7); }
+.aicc-card--hero-primary .aicc-card__value { font-size: 46px; color: #fff; }
+.aicc-card--hero-primary .aicc-card__subtitle { color: rgba(255,255,255,.6); }
+.aicc-card--hero-primary .aicc-tip { background: rgba(255,255,255,.25); color: #fff; }
+.aicc-card--hero-primary:hover { box-shadow: 0 6px 24px rgba(11,18,32,.35); }
+
+/* Pre-cutover merchant-truth patch: "measurement unavailable" state
+   (see $attribution_measurable in render_performance_section()) --
+   amber, matching the existing Store Status "not yet collecting"
+   pill's own tone, so this reads as the same known condition rather
+   than a new, unrelated warning. */
+.aicc-card--unavailable .aicc-card__value { font-size: 20px; }
+.aicc-card--unavailable .aicc-card__subtitle { color: #92400e; font-weight: 600; }
+.aicc-card--hero-primary.aicc-card--unavailable .aicc-card__value { font-size: 28px; }
+.aicc-card--hero-primary.aicc-card--unavailable .aicc-card__subtitle { color: #fbbf24; }
+
+/* ── Card internals ──────────────────────────────────────────────────── */
+.aicc-card__label {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .07em;
+	color: var(--aicc-ink-soft);
+	margin-bottom: 10px;
+	line-height: 1.3;
+}
+/* Default (desktop-and-up): show the full label text; the mobile
+   media query below inverts this for the handful of cards long
+   enough to need a shorter alternative (most cards have no
+   short_label at all and render plain text, unaffected). */
+.aicc-card__label-text--full { display: inline; }
+.aicc-card__label-text--short { display: none; }
+.aicc-card__value {
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--aicc-ink);
+}
+.aicc-card__subtitle {
+	font-size: 11px;
+	color: #6e8070;
+	margin-top: 6px;
+	font-weight: 400;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+/* ── Stagger fade-in ─────────────────────────────────────────────────── */
+/* Opacity-only animation - using transform here would create a stacking
+   context on each card (even translateY(0) with `forwards` fill does this),
+   which would trap tooltip z-index inside the card boundary. */
+@keyframes aicc-card-in {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.aicc-card {
+		opacity: 0;
+		animation: aicc-card-in .35s ease forwards;
+	}
+	.aicc-cards--hero > .aicc-card:nth-child(1) { animation-delay:   0ms; }
+	.aicc-cards--hero > .aicc-card:nth-child(2) { animation-delay:  70ms; }
+	.aicc-cards--hero > .aicc-card:nth-child(3) { animation-delay: 140ms; }
+	.aicc-cards       > .aicc-card:nth-child(1) { animation-delay:   0ms; }
+	.aicc-cards       > .aicc-card:nth-child(2) { animation-delay:  70ms; }
+	.aicc-cards       > .aicc-card:nth-child(3) { animation-delay: 140ms; }
+	.aicc-cards       > .aicc-card:nth-child(4) { animation-delay: 210ms; }
+	.aicc-cards       > .aicc-card:nth-child(5) { animation-delay: 280ms; }
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────────────── */
+.aicc-tip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #cbd5e1;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: default;
+	position: relative;
+}
+/* ::after tooltip disabled - replaced by #aicc-float-tip (position:fixed, JS-driven)
+   to avoid being clipped by card stacking contexts. */
+.aicc-tip::after { display: none; }
+/* K4 review finding (IMPORTANT): the visible circle is 18px (14px
+   at <=600px, see the mobile override below) -- below WCAG 2.2
+   §2.5.8's 24x24 CSS-px floor, and this IS a genuine interactive
+   target (tabindex="0" + data-tip). ::before expands the actual
+   clickable/tappable footprint to 24x24 without changing the
+   visible circle's size or this running-text layout, matching the
+   Target Size (Minimum) exception's own established pattern this
+   file already uses elsewhere (see .aicc-reco-prompt's identical
+   min-height approach). */
+.aicc-tip::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 24px;
+	height: 24px;
+}
+
+/* ── Merchant Insights ───────────────────────────────────────────────── */
+.aicc-insights-context {
+	font-size: 12px;
+	color: var(--aicc-ink-soft);
+	margin: 0 0 16px;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.aicc-insight-list {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-bottom: 4px;
+}
+.aicc-insights-featured-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	width: fit-content;
+	margin: 0 0 2px;
+	padding: 5px 10px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-primary-tint);
+	color: var(--aicc-primary);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+.aicc-insights-featured-label .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+}
+.aicc-insight-card {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md);
+	padding: 20px;
+	transition: box-shadow .25s var(--aicc-ease);
+}
+.aicc-insight-card--featured {
+	border-color: var(--aicc-primary-tint-border);
+	box-shadow: 0 8px 24px rgba(37, 99, 235,.08);
+}
+.aicc-insight-card:hover { box-shadow: 0 3px 16px rgba(0,0,0,.07); }
+.aicc-insight-card--featured:hover { box-shadow: 0 10px 28px rgba(37, 99, 235,.12); }
+.aicc-insight-card__header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+.aicc-insight-card__icon { font-size: 20px; width: 20px; height: 20px; flex-shrink: 0; }
+.aicc-insight-card__title { font-size: 15px; font-weight: 700; color: var(--aicc-ink); }
+/* Ask Reco Metric Picker round (2026-08-29): Catalog Maturity's new
+   "?" tooltip (see render_catalog_quality_inline()) is the only
+   .aicc-tip nested inside a non-flex .aicc-insight-card__title --
+   .aicc-card__label's own flex `gap` doesn't apply here, so the same
+   4px breathing room is given explicitly. */
+.aicc-insight-card__title .aicc-tip { margin-inline-start: 4px; vertical-align: middle; }
+/* Badge group keeps type + confidence badges adjacent and prevents overlap */
+.aicc-badge-group {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.aicc-insight-card__badge {
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	padding: 3px 8px;
+	border-radius: var(--aicc-radius-full);
+}
+/* Override .aicc-tip's 14×14px circle sizing when used as a pill badge */
+.aicc-insight-card__confidence {
+	width: auto;
+	height: auto;
+	border-radius: var(--aicc-radius-full);
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	padding: 3px 8px;
+	cursor: default;
+}
+.aicc-insight-card__subject {
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--aicc-ink);
+	margin-bottom: 8px;
+	line-height: 1.3;
+}
+.aicc-insight-card__desc {
+	font-size: 13px;
+	color: var(--aicc-ink-muted);
+	line-height: 1.6;
+	margin-bottom: 14px;
+}
+.aicc-metric-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.aicc-metric-chip {
+	background: var(--aicc-neutral-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: 8px;
+	padding: 10px 14px;
+	min-width: 110px;
+	flex: 1 1 110px;
+	max-width: 180px;
+}
+.aicc-metric-chip__label {
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: var(--aicc-ink-soft);
+	margin-bottom: 5px;
+}
+.aicc-metric-chip__value { font-size: 20px; font-weight: 700; color: var(--aicc-ink); line-height: 1.1; }
+.aicc-insight-card__action {
+	background: #fffbeb;
+	border-inline-start: 3px solid #f59e0b;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+	border-start-end-radius: 8px;
+	border-end-end-radius: 8px;
+	padding: 10px 14px;
+}
+.aicc-insight-card__action-label {
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: #92400e;
+	margin-bottom: 4px;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.aicc-insight-card__action-text { font-size: 13px; color: #78350f; line-height: 1.5; }
+.aicc-insights-toggle,
+.aicc-overrides-toggle {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	border: 1px solid var(--aicc-primary-tint-border);
+	border-radius: var(--aicc-radius-full);
+	background: linear-gradient(180deg, #fff, var(--aicc-primary-tint));
+	color: var(--aicc-primary);
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.2;
+	padding: 10px 16px;
+	cursor: pointer;
+	box-shadow: 0 2px 8px rgba(37, 99, 235,.08);
+	transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.aicc-insights-toggle:hover,
+.aicc-insights-toggle:focus,
+.aicc-overrides-toggle:hover,
+.aicc-overrides-toggle:focus {
+	background: #e7f0fb;
+	border-color: var(--aicc-primary-bright);
+	box-shadow: 0 4px 14px rgba(37, 99, 235,.14);
+}
+.aicc-insights-toggle:focus-visible,
+.aicc-overrides-toggle:focus-visible {
+	outline: 2px solid var(--aicc-accent);
+	outline-offset: 2px;
+}
+.aicc-insights-toggle:active,
+.aicc-overrides-toggle:active { transform: translateY(1px); }
+/* R2I addendum: .aicc-overrides-extra reuses this identical
+   expand/collapse treatment (own class name so the DOM stays
+   self-descriptive -- this wraps saved override rows, not AI
+   Insight cards -- same declarations, not a copy). No extra
+   margin needed: .aicc-override-list is `display: grid; gap:
+   10px` (see that rule above), which already spaces every direct
+   child uniformly, including the toggle button and this wrapper,
+   the same as it spaces two ordinary .aicc-override-row siblings. */
+.aicc-insights-extra,
+.aicc-overrides-extra {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-height: 0;
+	opacity: 0;
+	overflow: hidden;
+	transform: translateY(-4px);
+	transition: max-height .25s ease, opacity .2s ease, transform .25s ease;
+}
+.aicc-insights-extra.is-expanded,
+.aicc-overrides-extra.is-expanded {
+	max-height: 2400px;
+	opacity: 1;
+	transform: translateY(0);
+}
+.aicc-insight-empty {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md);
+	padding: 20px;
+	margin-bottom: 4px;
+}
+.aicc-insight-empty__icon { font-size: 24px; width: 24px; height: 24px; color: var(--aicc-ink-soft); flex-shrink: 0; margin-top: 2px; }
+.aicc-insight-empty__title { font-size: 14px; font-weight: 700; color: var(--aicc-ink); margin-bottom: 6px; }
+.aicc-insight-empty__text { font-size: 13px; color: var(--aicc-ink-muted); margin-bottom: 12px; }
+.aicc-insight-empty__progress { display: flex; align-items: center; gap: 10px; }
+.aicc-insight-empty__bar { flex: 1 1 auto; height: 6px; background: var(--aicc-line); border-radius: 3px; overflow: hidden; max-width: 200px; }
+.aicc-insight-empty__fill { height: 100%; background: var(--aicc-gradient); border-radius: 3px; }
+.aicc-insight-empty__count { font-size: 12px; color: var(--aicc-ink-muted); font-weight: 600; white-space: nowrap; }
+
+/* ── System Management section ───────────────────────────────────────── */
+.aicc-sysmanage {
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md);
+	padding: 20px 24px 24px;
+	margin-top: 8px;
+}
+.aicc-sysmanage__head {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin-bottom: 18px;
+	padding-bottom: 14px;
+	border-bottom: 1px solid var(--aicc-line);
+}
+.aicc-sysmanage__icon { font-size: 26px; width: 26px; height: 26px; color: var(--aicc-ink-muted); flex-shrink: 0; margin-top: 2px; }
+.aicc-sysmanage__title { font-size: 16px; font-weight: 700; color: var(--aicc-ink); margin: 0 0 4px; padding: 0; border: none; }
+.aicc-sysmanage__subtitle { font-size: 13px; color: var(--aicc-ink-muted); margin: 0; }
+.aicc-sysmanage__tool-label { font-size: 13px; font-weight: 600; color: var(--aicc-ink); margin: 0 0 4px; }
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+	.aicc-card--hero-primary { max-width: 100%; }
+}
+@media (max-width: 600px) {
+	/* Owner feedback (2026-07-30, real mobile screenshot): KPI cards
+	   simply stacked full-width with their unchanged desktop
+	   padding/font sizes -- "too tall, too sparse." A single
+	   full-width column also changes the scanning pattern from
+	   "compare several numbers at a glance" to "read one at a time,
+	   scroll, read the next," which is the actual problem, not just
+	   the card size. Reworked to a real 2-column compact grid --
+	   a genuinely different, faster scanning pattern (scan a 2xN
+	   grid, not a long single column), matching how mobile KPI
+	   summaries read in Stripe/Shopify-style dashboards. The single
+	   "Associated Revenue" primary hero card still spans full
+	   width and stays visually dominant (it's deliberately the one
+	   number meant to stand out), just less oversized than at
+	   desktop width. */
+	.aicc-cards, .aicc-cards--hero {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+	}
+	.aicc-card, .aicc-card--hero {
+		max-width: 100%;
+		padding: 12px 12px 10px;
+	}
+	.aicc-card--hero-primary {
+		grid-column: 1 / -1;
+		max-width: 100%;
+		padding: 18px 18px 16px;
+	}
+	/* Critical-review finding (2026-07-30): real labels like
+	   "Products Added Via Widget" and "Recommendation Click Rate"
+	   wrapped to 3 lines at the new ~150px column width, making
+	   that card's row visibly taller/uneven next to its 2-line
+	   neighbors -- the opposite of the clean scan grid intended.
+	   Tighter letter-spacing (the biggest single lever for
+	   wrapping uppercase text) and a smaller tooltip icon reclaim
+	   real horizontal room for the label text itself; flex-start
+	   alignment keeps the "?" icon pinned to the first line
+	   instead of centering against the full wrapped block. */
+	.aicc-card__label {
+		font-size: 9px;
+		letter-spacing: .01em;
+		margin-bottom: 6px;
+		align-items: flex-start;
+	}
+	/* Inside the mobile media query -- desktop shows the full label
+	   (set as the default, non-media-query rule below) and mobile
+	   swaps to the shorter one. */
+	.aicc-card__label-text--full { display: none; }
+	.aicc-card__label-text--short { display: inline; }
+	.aicc-card__label .aicc-tip {
+		width: 14px;
+		height: 14px;
+		font-size: 8px;
+		margin-block-start: 1px;
+	}
+	.aicc-card__value { font-size: 19px; }
+	.aicc-card--hero .aicc-card__value { font-size: 21px; }
+	.aicc-card--hero-primary .aicc-card__value { font-size: 27px; }
+	.aicc-card__subtitle {
+		font-size: 10px;
+		margin-top: 3px;
+	}
+	.aicc-metric-chip { max-width: 100%; }
+	.aicc-summary { flex-direction: column; }
+}
+
+/* ===== 14-day value report (render_value_report_styles) ===== */
+.aicc-vr {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-lg);
+	box-shadow: var(--aicc-shadow-card);
+	padding-block: 22px;
+	padding-inline: 26px;
+	margin-block-end: 20px;
+}
+.aicc-vr__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-block-end: 6px;
+}
+.aicc-vr__title {
+	font-size: 18px;
+	font-weight: 800;
+	color: var(--aicc-ink);
+	margin: 0;
+	text-align: start;
+}
+.aicc-vr__day-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 12px;
+	border-radius: var(--aicc-radius-full);
+	background: var(--aicc-primary-tint);
+	border: 1px solid var(--aicc-primary-tint-border);
+	color: var(--aicc-primary);
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: .04em;
+	white-space: nowrap;
+}
+.aicc-vr__refund {
+	margin: 4px 0 18px;
+	font-size: 13px;
+	color: var(--aicc-ink-muted);
+	text-align: start;
+}
+/* The 14-day report has no sub-line under its header any more (Production 21): keep the gap the old sub-line gave. */
+.aicc-vr__head + .aicc-vr__groups,
+.aicc-vr__head + .aicc-vr__transition-notice {
+	margin-block-start: 18px;
+}
+.aicc-vr__transition-notice {
+	margin: 0 0 18px;
+	padding: 10px 14px;
+	background: var(--aicc-neutral-bg);
+	border-radius: var(--aicc-radius-sm);
+	font-size: 13px;
+	color: var(--aicc-ink-muted);
+	text-align: start;
+}
+.aicc-vr__groups {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 18px;
+}
+.aicc-vr__group {
+	min-width: 0;
+	background: var(--aicc-bg);
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-md);
+	padding: 16px;
+}
+.aicc-vr__group-title {
+	font-size: 12px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: var(--aicc-ink-soft);
+	margin: 0 0 12px;
+	text-align: start;
+}
+.aicc-vr__tiles {
+	display: grid;
+	gap: 10px;
+}
+.aicc-vr__tile {
+	background: #fff;
+	border: 1px solid var(--aicc-line);
+	border-radius: var(--aicc-radius-sm);
+	padding: 10px 12px;
+	text-align: start;
+}
+.aicc-vr__tile-label {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: var(--aicc-ink-soft);
+	margin-bottom: 4px;
+}
+.aicc-vr__tile-value {
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--aicc-ink);
+	line-height: 1.5;
+}
+.aicc-vr__tile-note {
+	margin: 4px 0 0;
+	font-size: 11.5px;
+	color: var(--aicc-ink-soft);
+	line-height: 1.5;
+}
+.aicc-vr__empty {
+	font-size: 13px;
+	color: var(--aicc-ink-muted);
+	line-height: 1.6;
+	text-align: start;
+}
+@media (max-width: 782px) {
+	.aicc-vr__groups { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== Connect AICC panel (render_connect_aicc_panel) ===== */
+	#aicc-connect-aicc .aicc-connect-heading { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.5rem; color: #0f172a; }
+	#aicc-connect-aicc .aicc-connect-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 0.75rem; }
+	#aicc-connect-aicc .aicc-connect-cta { min-height: 40px; padding: 0 1.25rem; border-radius: 6px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+	#aicc-connect-aicc .aicc-connect-secondary-link { display: block; margin-top: 0.6rem; }
+	#aicc-connect-aicc .aicc-connect-status { min-height: 1.2em; font-size: 0.825rem; color: #64748b; margin-top: 0.6rem; }
+
+/* ===== lifecycle (paused) page (render_lifecycle_page) ===== */
+	.aicc-lifecycle { max-width: 760px; margin: 24px 0; padding: 28px 32px; background: #fff; border: 1px solid #dcdcde; border-radius: 12px; box-sizing: border-box; }
+	.aicc-lifecycle__badge { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+	.aicc-lifecycle__title { margin: 14px 0 6px; padding: 0; font-size: 26px; line-height: 1.25; color: #0f172a; }
+	.aicc-lifecycle__lead { margin: 0 0 6px; font-size: 15px; color: #334155; }
+	.aicc-lifecycle__context { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: #0f172a; }
+	.aicc-lifecycle__actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px; margin: 18px 0 8px; }
+	.aicc-lifecycle .aicc-lifecycle__action #aicc-connect-aicc { text-align: start; }
+	.aicc-lifecycle .aicc-lifecycle__action #aicc-connect-aicc .aicc-connect-actions { justify-content: flex-start; }
+	.aicc-lifecycle .aicc-lifecycle__btn, .aicc-lifecycle .aicc-lifecycle__action #aicc-connect-aicc .aicc-connect-cta { min-height: 42px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+	.aicc-lifecycle__action .aicc-op-helper { margin: 6px 0 0; color: #64748b; font-size: 13px; }
+	.aicc-lifecycle__facts { margin: 18px 0 14px; padding: 14px 0 0; border-top: 1px solid #e2e8f0; list-style: none; color: #475569; font-size: 14px; }
+	.aicc-lifecycle__facts li { position: relative; margin: 6px 0; padding-inline-start: 20px; }
+	.aicc-lifecycle__facts li::before { content: ""; position: absolute; inset-inline-start: 2px; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; }
+	.aicc-lifecycle__advanced { margin-top: 8px; }
+	@media (max-width: 600px) {
+		.aicc-lifecycle { margin: 12px 0; padding: 20px 16px; border-radius: 10px; }
+		.aicc-lifecycle__title { font-size: 22px; }
+		.aicc-lifecycle__actions { flex-direction: column; align-items: stretch; }
+		.aicc-lifecycle__action { width: 100%; }
+		.aicc-lifecycle .aicc-lifecycle__btn, .aicc-lifecycle .aicc-lifecycle__action #aicc-connect-aicc .aicc-connect-cta { width: 100%; }
+	}
+
+/* ===== never-connected hero (render_onboarding_hero) ===== */
+	.aicc-onboarding-hero {
+		max-width: 560px;
+		margin: 2rem auto;
+		padding: 2rem 2.25rem 1.75rem;
+		background: #ffffff;
+		border: 1px solid #e2e8f0;
+		border-radius: 14px;
+		box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+	}
+	.aicc-onboarding-hero__intro { text-align: left; margin-bottom: 1.5rem; }
+	.aicc-onboarding-hero__title {
+		font-size: 1.5rem;
+		line-height: 1.3;
+		font-weight: 700;
+		margin: 0 0 0.6rem;
+		color: #0f172a;
+		text-wrap: balance;
+	}
+	.aicc-onboarding-hero__body { font-size: 0.95rem; line-height: 1.5; color: #475569; margin: 0 0 1rem; }
+	.aicc-onboarding-hero__checks { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; color: #334155; }
+	.aicc-onboarding-hero__checks li { margin: 0.4rem 0; padding-inline-start: 1.5rem; position: relative; }
+	.aicc-onboarding-hero__checks li::before {
+		content: "\2713"; position: absolute; inset-inline-start: 0; color: #059669; font-weight: 700;
+	}
+	.aicc-onboarding-hero__cta {
+		text-align: center;
+		padding: 1.5rem 0;
+		border-top: 1px solid #f1f5f9;
+		border-bottom: 1px solid #f1f5f9;
+	}
+	.aicc-onboarding-hero__cta #aicc-connect-start-button,
+	.aicc-onboarding-hero__cta #aicc-connect-continue-button {
+		font-size: 1rem; font-weight: 600; padding: 0 2.25rem; height: 46px; border-radius: 8px;
+		box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+	}
+	.aicc-onboarding-hero__cta .aicc-op-helper { font-size: 0.825rem; margin: 0.65rem 0 0; color: #64748b; }
+	.aicc-onboarding-hero__cta .aicc-connect-secondary-link { font-size: 0.825rem; color: #2563eb; }
+	.aicc-onboarding-hero__hint { font-size: 0.8rem; color: #94a3b8; margin: 0.75rem 0 0; text-align: center; }
+	.aicc-onboarding-hero__hint--tight { margin-top: 0.5rem; }
+	.aicc-onboarding-hero__plans {
+		margin-top: 1.25rem; padding: 0.9rem 1rem; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 8px;
+	}
+	.aicc-onboarding-hero__plan-row {
+		display: grid; grid-template-columns: 1fr auto auto; column-gap: 0.75rem; align-items: baseline;
+		font-size: 0.85rem; padding: 0.3rem 0;
+	}
+	.aicc-onboarding-hero__plan-row + .aicc-onboarding-hero__plan-row { border-top: 1px solid #eef2f7; }
+	.aicc-onboarding-hero__plan-name { font-weight: 600; color: #0f172a; }
+	.aicc-onboarding-hero__plan-stores { color: #64748b; }
+	.aicc-onboarding-hero__plan-price { font-weight: 600; color: #0f172a; font-variant-numeric: tabular-nums; }
+	.aicc-onboarding-hero__plans-footnote { margin: 0.6rem 0 0; font-size: 0.775rem; color: #94a3b8; }
+
+/* ===== static helper classes (were inline style attributes) ===== */
+.aicc-admin-page .aicc-di-14 { font-size: 14px; width: 14px; height: 14px; }
+.aicc-admin-page .aicc-di-16-ok { font-size: 16px; width: 16px; height: 16px; color: var(--aicc-secondary); }
+.aicc-admin-page .aicc-di-14.aicc-di-soft { color: var(--aicc-ink-soft); }
+.aicc-admin-page .aicc-di-13-amber { font-size: 13px; width: 13px; height: 13px; color: #92400e; }
+.aicc-admin-page .aicc-di-13-faint { font-size: 13px; width: 13px; height: 13px; opacity: .55; flex-shrink: 0; }
+.aicc-admin-page .aicc-ok-text { color: #059669; }
+.aicc-admin-page .aicc-settings-subtitle.aicc-mt-8 { margin-top: 8px; }
+.aicc-admin-page .aicc-hero__tracking-hint.aicc-hero__tracking-hint--consent { margin: 12px 0 0; max-width: 46em; font-size: 13px; line-height: 1.5; }
+.aicc-admin-page p.aicc-mt-20 { margin: 20px 0 0; }
+.aicc-admin-page .aicc-page-title .aicc-logomark { flex: 0 0 auto; margin-inline-end: 10px; }
+.aicc-admin-page .aicc-settings-title.aicc-settings-title--sub { font-size: 13px; margin-top: 22px; }
+.aicc-admin-page .aicc-debug-details { margin-top: 12px; }
+.aicc-admin-page .aicc-debug-details__summary { font-size: 12px; color: var(--aicc-ink-muted); cursor: pointer; }
+.aicc-admin-page .aicc-debug-details__body { font-size: 12px; color: #999; margin: 6px 0 0; padding-left: 4px; }
+
+/* ===== connect acknowledgement (WordPress.org build) ===== */
+.aicc-data-ack { text-align: start; margin: 0 0 12px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; color: #334155; }
+.aicc-data-ack__title { margin: 0 0 6px; }
+.aicc-data-ack__list { margin: 0 0 8px; padding-inline-start: 18px; list-style: disc; }
+.aicc-data-ack__list li { margin: 3px 0; }
+.aicc-data-ack__links { margin: 0 0 8px; }
+.aicc-data-ack__check { margin: 0; }
+.aicc-data-ack__check label { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }
+.aicc-data-ack__check input { margin-top: 2px; }
+.aicc-data-ack-panel { max-width: 760px; }

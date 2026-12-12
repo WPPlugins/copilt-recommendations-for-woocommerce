@@ -1,0 +1,33 @@
+Copilt Recommendations for WooCommerce (WordPress.org build)
+
+Copyright (C) 2026 AI Commerce
+
+The Copilt Recommendations for WooCommerce WordPress plugin, as distributed through the WordPress
+Plugin Directory, is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License, version 2 or (at your
+option) any later version. The full text is in license.txt. Every file in this
+package (PHP, JavaScript, CSS and the readme) is covered by that license.
+The package carries no translation files: translations come from
+translate.wordpress.org. The package contains no third-party
+code, fonts, images or icons; the plugin uses the jQuery library that
+WordPress itself provides and bundles none of its own.
+
+Your rights to the plugin's code (to use, study, change and redistribute it) are
+not limited by anything below.
+
+What this license does not include:
+
+- The Copilt hosted service. The recommendation engine, analytics and dashboard
+  figures run in a separate service operated by AI Commerce. It is not part of
+  this package. Using it requires a Copilt account and an active plan, under the
+  Terms of Service at https://www.copilt.org/terms/. That is a condition of
+  access to the service, not a condition on the plugin's code.
+- The names "Copilt Recommendations for WooCommerce", "Copilt" and "AICC" and any logos. They remain the
+  property of their owner; the GPL does not grant a trademark license. The
+  plugin's own simple logomark (a small robot-face drawn in SVG, authored for
+  this plugin) is part of the GPL-licensed code.
+
+This build does not include the "Reco" mascot pictures that the private
+distribution of the plugin carries. The owner may restore a mascot in a later
+Plugin Directory release only after documenting the origin and the license of
+the pictures and licensing them under GPL-compatible terms.

@@ -1,0 +1,76 @@
+/*
+ * Copilt Recommendations for WooCommerce: setup guide (admin only).
+ * Logical properties throughout, so the page is correct in right-to-left languages. Status is always shown as
+ * words; the coloured shapes are decoration. No external fonts, images or requests.
+ */
+.aicc-wiz { max-inline-size: 820px; }
+.aicc-wiz__lead { font-size: 14px; color: #475569; max-inline-size: 70ch; }
+.aicc-wiz__note { margin-block: 12px; padding-block: 8px; padding-inline: 12px; border-inline-start: 4px solid #64748b; background: #f1f5f9; color: #334155; }
+
+.aicc-wiz__progress { margin-block: 16px; }
+.aicc-wiz__progress-text { margin: 0 0 6px; font-weight: 600; color: #0f172a; }
+.aicc-wiz__bar { block-size: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.aicc-wiz__bar span { display: block; block-size: 100%; background: #047857; }
+
+.aicc-wiz__steps { list-style: none; margin: 0; padding: 0; }
+.aicc-wiz__step { margin-block: 0 12px; padding-block: 16px; padding-inline: 20px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; }
+.aicc-wiz__step[aria-current="step"] { border-color: #1e3a8a; box-shadow: 0 0 0 2px #bfdbfe; }
+.aicc-wiz__step--upcoming { background: #f8fafc; color: #475569; }
+
+.aicc-wiz__step-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.aicc-wiz__num { display: inline-flex; align-items: center; justify-content: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: #e2e8f0; color: #0f172a; font-weight: 700; font-size: 13px; flex: 0 0 auto; }
+.aicc-wiz__step-title { margin: 0; padding: 0; font-size: 17px; line-height: 1.3; flex: 1 1 auto; }
+.aicc-wiz__step-title:focus { outline: 2px solid #1e3a8a; outline-offset: 3px; }
+
+.aicc-wiz__badge { display: inline-flex; align-items: center; gap: 6px; padding-block: 3px; padding-inline: 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+.aicc-wiz__icon::before { content: "\25CB"; }
+.aicc-wiz__badge--done { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+.aicc-wiz__badge--done .aicc-wiz__icon::before { content: "\2713"; }
+.aicc-wiz__badge--current { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+.aicc-wiz__badge--current .aicc-wiz__icon::before { content: "\2192"; }
+.aicc-wiz__badge--waiting { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
+.aicc-wiz__badge--waiting .aicc-wiz__icon::before { content: "\25CF"; }
+.aicc-wiz__badge--attention { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+.aicc-wiz__badge--attention .aicc-wiz__icon::before { content: "\25B2"; }
+.aicc-wiz__badge--skipped .aicc-wiz__icon::before { content: "\00D7"; }
+.aicc-wiz__badge--optional .aicc-wiz__icon::before { content: "\25C7"; }
+
+.aicc-wiz__body { margin-block-start: 12px; padding-inline-start: 40px; }
+.aicc-wiz__more { margin-block-start: 8px; padding-inline-start: 40px; }
+.aicc-wiz__more > summary { cursor: pointer; color: #1e3a8a; font-size: 13px; }
+.aicc-wiz__more .aicc-wiz__body { padding-inline-start: 0; }
+.aicc-wiz__body p { max-inline-size: 70ch; }
+.aicc-wiz__basis { color: #475569; font-size: 12px; }
+.aicc-wiz__result { min-block-size: 1.2em; color: #334155; }
+.aicc-wiz__sub { margin-block: 16px 6px; font-size: 14px; }
+.aicc-wiz__list { margin-block: 0 12px; padding-inline-start: 20px; list-style: disc; }
+.aicc-wiz__form select { inline-size: 360px; max-inline-size: 100%; }
+
+.aicc-wiz__problem { margin-block: 12px; padding-block: 12px; padding-inline: 16px; border-radius: 8px; border-inline-start: 4px solid #64748b; background: #f8fafc; }
+.aicc-wiz__problem--error { border-inline-start-color: #b91c1c; background: #fef2f2; }
+.aicc-wiz__problem--warning { border-inline-start-color: #b45309; background: #fffbeb; }
+.aicc-wiz__problem-title { margin: 2px 0 6px; font-size: 15px; }
+.aicc-wiz__problem p { margin-block: 6px; }
+.aicc-wiz__problem-sev { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #334155; }
+
+.aicc-wiz__diag { margin-block-start: 24px; padding-block-start: 12px; border-block-start: 1px solid #e2e8f0; }
+.aicc-wiz__diag h2 { font-size: 15px; }
+
+.aicc-wiz a:focus-visible, .aicc-wiz button:focus-visible, .aicc-wiz select:focus-visible { outline: 2px solid #1e3a8a; outline-offset: 2px; }
+
+@media (max-width: 600px) {
+	.aicc-wiz__step { padding-inline: 14px; }
+	.aicc-wiz__body { padding-inline-start: 0; }
+	.aicc-wiz__more { padding-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.aicc-wiz * { transition: none !important; animation: none !important; }
+}
+
+/* Acknowledgement of what AICC receives (WordPress.org build), printed before the Connect button. */
+.aicc-data-ack { margin: 0 0 12px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; color: #334155; }
+.aicc-data-ack__title { margin: 0 0 6px; }
+.aicc-data-ack__list { margin: 0 0 8px; padding-inline-start: 18px; list-style: disc; }
+.aicc-data-ack__links { margin: 0 0 8px; }
+.aicc-data-ack__check { margin: 0; }
+.aicc-data-ack__check label { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }

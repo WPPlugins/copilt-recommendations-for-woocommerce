@@ -1,0 +1,914 @@
+/* Copilt Recommendations for WooCommerce - Reco conversational Dashboard assistant (admin-only)
+ *
+ * Interaction model (Conversational UX + IA review, 2026-07-30): a small,
+ * low-profile, docked launcher tab -- never a floating circular bubble.
+ * Desktop: a fixed right-side overlay drawer (a scrim-backed overlay, not a
+ * true content-reflow "push" -- chosen deliberately over pushing #wpbody
+ * margins to avoid fighting WordPress admin's own layout system; the
+ * Signal Card and every other Dashboard section remain fully visible and
+ * scannable whenever the drawer is closed, which is the actual requirement).
+ * Mobile (<= 600px, matching this plugin's own existing stacking
+ * breakpoint elsewhere in class-aicc-settings.php): a bottom sheet.
+ *
+ * Reuses existing design tokens (--aicc-radius-*, --aicc-ink*, --aicc-line,
+ * --aicc-success/warn/danger-*) -- no new color system. Logical properties
+ * throughout (inset-inline-end, padding-inline, text-align: start) so RTL
+ * is correct with no separate [dir="rtl"] override block needed, same
+ * approach as Copilt Signal Card and Consumption Insight card.
+ */
+
+/* Owner feedback (2026-07-30): "too easy to miss... does not feel prominent
+   enough for such an important interaction path." Upgraded from a plain
+   white pill with a tiny icon dot to a solid brand-gradient pill (same
+   gradient as the Signal Card's new "Ask Reco about this" button and the
+   plugin's own logomark, so the color itself becomes a learned "this is
+   Reco" signal across the whole page) -- larger, higher-contrast shadow
+   with a brand-colored glow, and a subtle continuous pulse on the icon so
+   it reads as alive/active, not a static, easily-ignored corner element.
+   Still a docked tab, not a floating circular bubble (the original
+   Conversational UX review's reasoning for that still holds -- a bubble
+   would sit over the Dashboard's entire scroll for the whole session); the
+   fix for "not prominent enough" is visual weight and a second entry point
+   (the Signal Card button), not a different interaction model. */
+/* R2H fix (independent mobile-UX reviewer finding, U5, confirmed live by
+   direct bounding-rect measurement): this settings page's own sticky
+   "Save Changes" bar (class-aicc-settings.php, .aicc-save-row,
+   `position: sticky; bottom: 14px`) and this launcher both dock to the
+   SAME inline-end corner of the viewport. Across a wide, ordinary range
+   of scroll positions (confirmed via a 10-point scroll sweep, not just
+   one forced alignment -- intersected at ~40-60% scroll depth in the
+   live QA fixture), the two visually collide -- and because the launcher
+   has both a higher z-index and pointer-events, a tap in the overlap
+   zone opens Ask Reco instead of reaching the Save button underneath: a
+   real risk of a merchant believing unsaved changes were saved. Raised
+   from 24px to clear the save row's own measured footprint (~80px tall
+   + its own 14px inset = ~94px from the viewport bottom) with a safety
+   margin for reasonable content variation (longer translated button
+   text, etc.), at every width -- the sticky save row is not
+   width-gated, so this collision risk was never limited to mobile. */
+.aicc-reco-launcher {
+	position: fixed;
+	inset-block-end: 110px;
+	inset-inline-end: 24px;
+	z-index: 99998;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 13px 20px;
+	border: none;
+	border-radius: var(--aicc-radius-full, 999px);
+	background: var(--aicc-gradient, linear-gradient(100deg, #2563eb, #10b981 55%, #22d3ee));
+	box-shadow: 0 10px 30px rgba(37, 99, 235, .35), 0 4px 12px rgba(16, 185, 129, .2);
+	font-size: 14px;
+	font-weight: 700;
+	color: #fff;
+	cursor: pointer;
+}
+.aicc-reco-launcher:hover,
+.aicc-reco-launcher:focus-visible {
+	box-shadow: 0 14px 36px rgba(37, 99, 235, .42), 0 6px 16px rgba(16, 185, 129, .28);
+	transform: translateY(-1px);
+}
+/* Critical-review finding (2026-07-30): matches the explicit
+   --aicc-accent focus-visible outline convention used everywhere else on
+   this page (class-aicc-settings.php), rather than relying on the
+   browser default. */
+.aicc-reco-launcher:focus-visible {
+	outline: 2px solid var(--aicc-accent, #22d3ee);
+	outline-offset: 3px;
+}
+/* Owner feedback (2026-07-30, second round): Reco's real character should
+   represent it everywhere, not a generic mark -- the launcher icon is now
+   the same createAvatar('neutral') element the chat itself uses (a real
+   face-cropped <img>, with the same real-face-first fallback chain), not a
+   plain white dot. The combined-class selector (rather than relying on
+   stylesheet order against the later .aicc-reco-avatar base rule) makes
+   this override deterministic regardless of where either rule lives in
+   the file. */
+.aicc-reco-launcher .aicc-reco-avatar {
+	/* Owner round 4 (2026-07-30): "avatar appears excessively zoomed and
+	   tightly cropped... larger avatar container that shows Reco's complete
+	   head." The 24px face-only crop left almost no room for the new
+	   full-head source (antenna + both ear modules + a hint of shoulder) at
+	   this size -- bumped to 32px, still comfortably inside the launcher
+	   pill's own 13px/20px padding at any viewport. */
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	flex: 0 0 auto;
+	background: rgba(255,255,255,.3);
+	/* Overrides the base .aicc-reco-avatar border (--aicc-line, a light
+	   slate gray meant for the white chat panel) -- a translucent white
+	   ring reads correctly against this pill's own brand-gradient fill. */
+	border: 1px solid rgba(255,255,255,.4);
+	/* Critical-review finding (2026-07-30): an animation that never stops
+	   reads as "wants your attention forever," the exact "hyperactive"
+	   failure mode this product's own voice guide (docs/reco-
+	   conversational-system.md §3) explicitly rules out for Reco. Bounded
+	   to 3 cycles (~7s) on page load, then settles to fully opaque and
+	   still -- the solid gradient fill + stronger shadow (see
+	   .aicc-reco-launcher above) already carry "noticeable" on their own;
+	   the pulse only needs to catch the eye once, not forever. */
+	animation: aicc-reco-launcher-pulse 2.4s ease-in-out 3;
+}
+@keyframes aicc-reco-launcher-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.aicc-reco-launcher .aicc-reco-avatar { animation: none; }
+	.aicc-reco-launcher:hover, .aicc-reco-launcher:focus-visible { transform: none; }
+}
+.aicc-reco--open .aicc-reco-launcher {
+	display: none;
+}
+
+.aicc-reco-panel {
+	position: fixed;
+	z-index: 99999;
+	background: #fff;
+	display: flex;
+	flex-direction: column;
+	box-shadow: -8px 0 32px rgba(15, 23, 42, .18);
+	/* Desktop default: right-side overlay drawer, full height. Widened from
+	   400px (conversation-experience round, 2026-07-31) -- within the
+	   460-520px target band; a plain overlay-width change, so it inherits
+	   the same "no #wpbody push" tradeoff already evidence-based/documented
+	   in docs/reco-conversational-system.md §2. */
+	inset-block: 0;
+	inset-inline-end: 0;
+	width: min(480px, 100vw);
+	transform: translateX(100%);
+	transition: transform .22s ease, width .18s ease;
+}
+/* Conversation-experience round (2026-07-31): Expand/fullscreen header
+   action -- a wider overlay for extended conversations, matching the
+   principle (not the chrome) behind Shopify Sidekick's own fullscreen
+   mode. In-session only: no new preference is persisted server-side. */
+.aicc-reco--expanded .aicc-reco-panel {
+	width: min(720px, 96vw);
+}
+/* Red-team finding (2026-07-30, docs/ux-refinement-audit-2026-07-29.md
+   §13): an author-stylesheet `display` declaration always beats the
+   user-agent [hidden] { display: none }, regardless of specificity -- so
+   without this rule, panel.hidden = true (reco.js) had NO visual effect at
+   all: the panel's own background-image avatars were fetched, and its
+   input/buttons stayed keyboard/AT-reachable, even before the merchant ever
+   opened Reco once. The same bug class as the dir="auto" RTL issue this
+   round already found once -- a JS state toggle silently defeated by CSS. */
+.aicc-reco-panel[hidden] {
+	display: none;
+}
+[dir="rtl"] .aicc-reco-panel {
+	transform: translateX(-100%);
+}
+.aicc-reco--open .aicc-reco-panel {
+	transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+	.aicc-reco-panel { transition: none; }
+}
+
+@media (max-width: 600px) {
+	.aicc-reco-panel {
+		inset-block-start: auto;
+		inset-block-end: 0;
+		inset-inline: 0;
+		width: auto;
+		/* Raised from 80vh (conversation-experience round, 2026-07-31) so
+		   the composer sits clearly above the browser's own bottom chrome
+		   on mobile, per this round's responsive-layout requirement. */
+		max-height: 92vh;
+		border-start-start-radius: var(--aicc-radius-lg, 16px);
+		border-start-end-radius: var(--aicc-radius-lg, 16px);
+		transform: translateY(100%);
+		box-shadow: 0 -8px 32px rgba(15, 23, 42, .18);
+	}
+	.aicc-reco--open .aicc-reco-panel {
+		transform: translateY(0);
+	}
+	.aicc-reco--expanded .aicc-reco-panel {
+		max-height: 96vh;
+	}
+	.aicc-reco-launcher {
+		/* R2H fix (U5 finding, see the base .aicc-reco-launcher rule's own
+		   comment for the full account): kept clear of the sticky Save
+		   Changes bar at this tier too -- 16px was the pre-R2H value and
+		   sat well inside the save row's own occupied band. */
+		inset-block-end: 102px;
+		inset-inline-end: 16px;
+		padding: 10px 14px;
+	}
+}
+
+/* Stage 1B-R2G cross-feature-overlap fix (R2F finding), WIDENED in R2H
+   (human-observed release blocker, re-verified by direct rendering at
+   375px: the launcher's full text pill visibly covered the trailing
+   words of a Momentum row's suggestion line): at these widths the
+   Dashboard's own cards (e.g. Momentum's product rows) legitimately use
+   most of the viewport width, and the launcher's default ~148px pill
+   (icon + "Ask Reco" label, see the unscoped rule above) can visually
+   overlap the last few words of a card's bottom-right content -- confirmed
+   by direct pixel-overlap measurement, not just visual adjacency.
+
+   R2G's original fix only shrank the launcher to icon-only between 601
+   and 900px, on the assumption that the <= 600px tier below already
+   solved true mobile widths on its own (WordPress admin's own responsive
+   layout "frees up room there"). That assumption was wrong: the <= 600px
+   block only repositions/shrinks the pill's padding, it never hides
+   `.aicc-reco-launcher__label`, so the full "Ask Reco" text pill remains
+   present (and overlapping) at 320-600px too. R2H widens this single
+   rule to cover the ENTIRE sub-desktop range (<= 900px) instead of
+   maintaining two separate, inconsistently-scoped fixes -- one rule,
+   applied everywhere the overlap was ever observed or plausible.
+   Rendered/re-verified at 320/375/480/600/768/900px, LTR and RTL, via
+   bounding-rect measurement (launcher rect vs. every visible Momentum
+   row rect) at each breakpoint, not just a visual screenshot glance.
+
+   Still just a shrink to icon alone (still fully clickable, still the
+   same brand-gradient circle, same click handler and position) rather
+   than a change to its interaction model or position -- the visible
+   text label is hidden here, not removed from the DOM, and the button's
+   aria-label (set in reco.js) keeps its accessible name unchanged for
+   assistive tech regardless. */
+@media (max-width: 900px) {
+	.aicc-reco-launcher {
+		padding: 12px;
+		gap: 0;
+	}
+	.aicc-reco-launcher__label {
+		display: none;
+	}
+}
+
+.aicc-reco-panel__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-block: 14px;
+	padding-inline: 18px;
+	border-block-end: 1px solid var(--aicc-line, #e2e8f0);
+	flex: 0 0 auto;
+	gap: 12px;
+}
+.aicc-reco-panel__title-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+.aicc-reco-panel__title {
+	font-weight: 700;
+	font-size: 15px;
+	color: var(--aicc-ink, #0f172a);
+	text-align: start;
+}
+.aicc-reco-panel__role {
+	font-size: 12px;
+	color: var(--aicc-ink-muted, #475569);
+	text-align: start;
+}
+.aicc-reco-panel__actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex: 0 0 auto;
+}
+.aicc-reco-panel__action {
+	border: none;
+	background: transparent;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+	color: var(--aicc-ink-muted, #475569);
+	/* WCAG 2.2 §2.5.8 Target Size (Minimum): 24x24 CSS px floor. */
+	min-width: 32px;
+	min-height: 32px;
+	border-radius: var(--aicc-radius-sm, 8px);
+}
+.aicc-reco-panel__action:hover,
+.aicc-reco-panel__action:focus-visible {
+	background: var(--aicc-neutral-bg, #f1f5f9);
+}
+.aicc-reco-panel__close {
+	border: none;
+	background: transparent;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	color: var(--aicc-ink-muted, #475569);
+	padding: 4px 8px;
+	/* WCAG 2.2 §2.5.8 Target Size (Minimum): 24x24 CSS px floor. */
+	min-width: 32px;
+	min-height: 32px;
+	border-radius: var(--aicc-radius-sm, 8px);
+}
+.aicc-reco-panel__close:hover,
+.aicc-reco-panel__close:focus-visible {
+	background: var(--aicc-neutral-bg, #f1f5f9);
+}
+
+.aicc-reco-messages {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: 16px 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.aicc-reco-msg {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+.aicc-reco-msg--user {
+	flex-direction: row-reverse;
+}
+.aicc-reco-msg--user .aicc-reco-msg__body {
+	background: var(--aicc-primary-tint, #eff6ff);
+	border-radius: var(--aicc-radius-md, 12px);
+	padding: 10px 14px;
+}
+.aicc-reco-msg__body {
+	max-width: 82%;
+	text-align: start;
+}
+.aicc-reco-msg--reco .aicc-reco-msg__body {
+	background: var(--aicc-neutral-bg, #f1f5f9);
+	border-radius: var(--aicc-radius-md, 12px);
+	padding: 10px 14px;
+}
+.aicc-reco-msg__body--warning { border-inline-start: 3px solid var(--aicc-warn-text, #92400e); }
+.aicc-reco-msg__body--success { border-inline-start: 3px solid var(--aicc-success-text, #047857); }
+
+.aicc-reco-msg__title {
+	margin: 0 0 4px;
+	font-weight: 700;
+	font-size: 13px;
+	color: var(--aicc-ink, #0f172a);
+	text-align: start;
+}
+.aicc-reco-msg__text {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--aicc-ink-muted, #475569);
+	text-align: start;
+	white-space: pre-wrap;
+}
+
+/* Owner feedback (2026-07-30, real screenshot): some assistant messages
+   rendered a blank/empty avatar. Fixed at the JS layer (reco.js
+   createAvatar()) by always rendering either a real <img> (with a
+   guaranteed onerror fallback) or the inline brand-logomark SVG -- never a
+   bare, imageless div. This rule now only sizes/frames whichever real
+   child createAvatar() put there; it no longer sets background-image
+   itself, since a CSS background has no way to detect or recover from a
+   failed image load the way an <img onerror> can. */
+/* Owner round 4 (2026-07-30, real screenshot): the previous source images
+   were tight face-only crops (antenna, ears, and top of head all cut off),
+   used with object-fit: cover to fill a small circle -- exactly what made
+   Reco look "excessively zoomed." The 3 source assets were re-cropped from
+   the same original character renders to show the COMPLETE head (antenna +
+   both ear/side modules + a hint of shoulder/collar) with real transparent
+   breathing room already baked into each square 256x256 file, at a
+   deliberately matched optical scale across all 3 states (verified by a
+   side-by-side pixel comparison, not just eyeballed). object-fit switches
+   from cover to contain to respect that built-in padding instead of
+   cropping it away again; the container itself grows to 44px (from 32px)
+   so the fuller head reads clearly rather than shrinking back to a dot. A
+   visible ring + neutral disc make the frame read as an intentional avatar
+   chip against any message-bubble background (default/warning/success). */
+.aicc-reco-avatar {
+	flex: 0 0 auto;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	overflow: hidden;
+	background-color: var(--aicc-neutral-bg, #f1f5f9);
+	border: 1px solid var(--aicc-line, #e2e8f0);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.aicc-reco-avatar__img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: center center;
+	display: block;
+}
+.aicc-reco-avatar svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+
+/* Loading state: a pulsing brand-gradient circle (no illustration attempted
+   at all -- reco-thinking.png depicts a COMPLETED insight, not in-progress
+   work, so using it here would visually claim an answer exists before one
+   does). This is a deliberate abstract "working" treatment, not an empty
+   state -- it always has a real, visible gradient fill. */
+.aicc-reco-msg--loading .aicc-reco-avatar--neutral {
+	background: var(--aicc-gradient, linear-gradient(100deg, #2563eb, #10b981 55%, #22d3ee));
+	animation: aicc-reco-pulse 1.2s ease-in-out infinite;
+}
+@keyframes aicc-reco-pulse {
+	0%, 100% { opacity: .55; }
+	50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.aicc-reco-msg--loading .aicc-reco-avatar--neutral { animation: none; opacity: .85; }
+}
+
+.aicc-reco-evidence {
+	margin-block-start: 8px;
+	font-size: 12px;
+}
+.aicc-reco-evidence summary {
+	cursor: pointer;
+	/* K3 review finding (IMPORTANT): this fallback (#2563eb) was never
+	   --aicc-primary's real value (that's #1e3a8a, see class-aicc-settings.php
+	   -- #2563eb is actually --aicc-primary-bright) -- it only ever painted
+	   pre-AR14-fix, when this element was mounted outside .aicc-admin-page
+	   and --aicc-primary was never inherited at all. Now that the mount is
+	   fixed and guaranteed, --aicc-primary always resolves for real, so
+	   the fallback is both dead and factually wrong; removed. */
+	color: var(--aicc-primary);
+	font-weight: 600;
+}
+.aicc-reco-evidence ul {
+	margin: 8px 0 0;
+	padding-inline-start: 18px;
+	color: var(--aicc-ink-muted, #475569);
+}
+
+/* Round 3 (2026-07-30) rich response cards -- owner feedback: "display
+   information in richer ways... not just basic text responses." All text
+   inserted via textContent (see reco.js el()/renderCard()), never
+   innerHTML, matching this file's existing escaping discipline. Logical
+   properties throughout for RTL correctness, same approach as every other
+   Reco component. */
+.aicc-reco-card {
+	margin-block-start: 10px;
+	padding-block: 10px;
+	padding-inline: 12px;
+	background: #fff;
+	border: 1px solid var(--aicc-line, #e2e8f0);
+	border-radius: var(--aicc-radius-sm, 8px);
+}
+
+/* Insight card (consumption-pattern) */
+.aicc-reco-card__eyebrow {
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: var(--aicc-primary); /* K3 finding -- see .aicc-reco-evidence summary's identical fix above */
+	margin-block-end: 6px;
+	text-align: start;
+}
+.aicc-reco-card__summary {
+	margin: 0 0 8px;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--aicc-ink, #0f172a);
+	text-align: start;
+}
+/* Screenshot-1 defect, root-cause fix (conversation-experience round,
+   2026-07-31): confirmed via live getComputedStyle() inspection that
+   `justify-content: space-between` on a row whose label+value don't fill
+   the available width leaves a large, unexplained gap between them (the
+   exact "Why linked" / "in the same product category" defect). This class
+   is no longer used by the insight card (see .aicc-reco-card__pair below),
+   but is fixed here too, defensively, for any other current/future
+   label/value row: the label now grows via flex to backfill the row
+   (the SAME correct pattern .aicc-reco-card__status-row already uses
+   below), so the value always sits flush after real content, never across
+   an empty gap. `min-width: 0` on both children lets long text wrap
+   naturally instead of forcing the row wider than its container. */
+.aicc-reco-card__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	font-size: 12px;
+	padding-block: 4px;
+	border-block-start: 1px solid var(--aicc-line, #e2e8f0);
+	text-align: start;
+}
+.aicc-reco-card__row-label { flex: 1 1 auto; min-width: 0; color: var(--aicc-ink-muted, #475569); }
+.aicc-reco-card__row-value { flex: 0 1 auto; min-width: 0; color: var(--aicc-ink, #0f172a); font-weight: 600; text-align: end; overflow-wrap: break-word; }
+
+/* Restructured insight-card pairing (fixes the Screenshot-1 defect at the
+   component level, not just the CSS layer): two distinct product-name
+   elements, never one prose sentence, in a single stacked column so
+   neither name is squeezed by the other -- responsive single-column by
+   default at any width, matching this round's own requirement. */
+.aicc-reco-card__pair {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-block: 6px;
+	text-align: start;
+}
+.aicc-reco-card__product-name {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--aicc-ink, #0f172a);
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+.aicc-reco-card__relation-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--aicc-primary); /* K3 finding -- see .aicc-reco-evidence summary's identical fix above */
+	text-align: start;
+}
+.aicc-reco-card__relation-basis {
+	margin: 2px 0 0;
+	font-size: 12px;
+	color: var(--aicc-ink-muted, #475569);
+	text-align: start;
+}
+
+/* Compact trust/data-confidence pattern (§8 of docs/reco-conversation-
+   experience-rfc.md) -- one small pill, real category/basis text only,
+   never a fabricated confidence percentage. */
+.aicc-reco-trust-tag {
+	display: inline-block;
+	margin-block-start: 6px;
+	padding: 3px 9px;
+	border-radius: var(--aicc-radius-full, 999px);
+	background: var(--aicc-neutral-bg, #f1f5f9);
+	color: var(--aicc-ink-muted, #475569);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.aicc-reco-card__block {
+	margin-block-start: 8px;
+	text-align: start;
+}
+.aicc-reco-card__block-label {
+	display: block;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: var(--aicc-ink-muted, #475569);
+	margin-block-end: 2px;
+}
+.aicc-reco-card__block-text {
+	margin: 0;
+	font-size: 12px;
+	color: var(--aicc-ink-muted, #475569);
+	line-height: 1.5;
+}
+/* Ask Reco Metric Picker round (2026-08-29): the merchant's actual current
+   value for a selected metric -- deliberately bolder/darker than the plain
+   definition text above it (.aicc-reco-card__block-text), so the real
+   number reads as this card's headline. */
+.aicc-reco-card__current-value {
+	margin: 8px 0 0;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--aicc-ink, #0f172a);
+	text-align: start;
+}
+.aicc-reco-card__caveat {
+	margin: 10px 0 0;
+	padding-block-start: 8px;
+	border-block-start: 1px solid var(--aicc-line, #e2e8f0);
+	font-size: 11px;
+	color: var(--aicc-ink-muted, #475569);
+	text-align: start;
+}
+
+/* Status card (checklist of real signals) */
+.aicc-reco-card__status-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding-block: 5px;
+	font-size: 12px;
+	text-align: start;
+}
+.aicc-reco-card__status-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex: 0 0 auto;
+}
+.aicc-reco-card__status-dot--done    { background: var(--aicc-success-text, #047857); }
+.aicc-reco-card__status-dot--pending { background: var(--aicc-warn-text, #92400e); }
+.aicc-reco-card__status-dot--warning { background: var(--aicc-danger-text, #b91c1c); }
+.aicc-reco-card__status-label { flex: 1 1 auto; color: var(--aicc-ink-muted, #475569); }
+.aicc-reco-card__status-value { color: var(--aicc-ink, #0f172a); font-weight: 600; }
+
+/* Checklist card (onboarding steps) */
+.aicc-reco-card__checklist-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding-block: 6px;
+	text-align: start;
+}
+.aicc-reco-card__checklist-row + .aicc-reco-card__checklist-row {
+	border-block-start: 1px solid var(--aicc-line, #e2e8f0);
+}
+.aicc-reco-card__checklist-mark {
+	width: 16px;
+	height: 16px;
+	flex: 0 0 auto;
+	border-radius: 50%;
+	border: 1.5px solid var(--aicc-line, #e2e8f0);
+	color: var(--aicc-success-text, #047857);
+	font-size: 11px;
+	line-height: 13px;
+	text-align: center;
+	font-weight: 700;
+}
+.aicc-reco-card__checklist-row--done .aicc-reco-card__checklist-mark {
+	background: var(--aicc-success-bg, #d1fae5);
+	border-color: var(--aicc-success-text, #047857);
+}
+.aicc-reco-card__checklist-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.aicc-reco-card__checklist-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--aicc-ink, #0f172a);
+}
+.aicc-reco-card__checklist-row--done .aicc-reco-card__checklist-label {
+	color: var(--aicc-ink-muted, #475569);
+	text-decoration: line-through;
+}
+.aicc-reco-card__checklist-hint {
+	font-size: 11px;
+	color: var(--aicc-ink-muted, #475569);
+}
+
+/* Round 4 (2026-07-30): Diagnostic card (why_no_recommendations) -- the
+   evidence list reuses the same visual weight as .aicc-reco-evidence's
+   <ul> (details/summary), just always-visible instead of behind a
+   disclosure, since a diagnostic answer's whole point is showing its own
+   evidence up front, not hiding it behind an extra click. */
+.aicc-reco-card--diagnostic .aicc-reco-card__summary {
+	font-weight: 600;
+}
+.aicc-reco-card__evidence-list {
+	margin: 0 0 8px;
+	padding-inline-start: 18px;
+	font-size: 12px;
+	color: var(--aicc-ink-muted, #475569);
+	line-height: 1.6;
+	text-align: start;
+}
+
+/* Response-Composition Card Semantics round (2026-09-02): action_plan
+   card's step list -- same RTL-safe logical-property pattern as the
+   evidence list above (padding-inline-start, text-align: start), just
+   slightly larger/bolder since these are the answer itself, not
+   supporting evidence underneath one. */
+.aicc-reco-card__action-plan-steps {
+	margin: 0 0 8px;
+	padding-inline-start: 18px;
+	font-size: 13px;
+	line-height: 1.6;
+	text-align: start;
+}
+.aicc-reco-card__action-plan-steps li + li {
+	margin-top: 4px;
+}
+
+/* Round 4 (2026-07-30): Performance Funnel card -- 3 bounded real stages
+   (impressions -> clicks -> attributed orders), laid out as equal-width
+   columns so it stays readable at the mobile chat-sheet width (see
+   @media (max-width: 600px) below) without horizontal scrolling. */
+/* Red-team finding (2026-07-30): this row is a CAUSAL/temporal sequence
+   (a shopper sees an impression, THEN maybe clicks, THEN maybe orders) --
+   not prose, and not bidirectional-neutral content. The original
+   assumption below (now corrected) was that flex's automatic RTL row-
+   reversal would keep the reading order correct for free, matching how
+   text itself mirrors correctly elsewhere in this file. Live RTL testing
+   proved that assumption wrong: flex-direction:row reverses onto the
+   inline axis under dir="rtl", so the DOM order (impressions, clicks,
+   orders) rendered right-to-left as "orders, clicks, impressions" --
+   visually asserting the funnel runs backwards, with the arrow (a static,
+   rightward-only glyph) compounding the confusion by not flipping either.
+   Pinning direction: ltr forces this ONE row to always lay out in true
+   causal order regardless of document direction -- the same reasoning
+   normal UIs use to keep progress bars/timelines direction-fixed even in
+   RTL contexts, rather than mirroring content whose meaning depends on
+   sequence. */
+.aicc-reco-card__funnel-stages {
+	display: flex;
+	direction: ltr;
+	align-items: center;
+	gap: 6px;
+	margin-block-end: 8px;
+}
+.aicc-reco-card__funnel-stage {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 2px;
+}
+.aicc-reco-card__funnel-value {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--aicc-ink, #0f172a);
+}
+.aicc-reco-card__funnel-label {
+	font-size: 10px;
+	color: var(--aicc-ink-muted, #475569);
+	text-transform: uppercase;
+	letter-spacing: .04em;
+}
+.aicc-reco-card__funnel-arrow {
+	flex: 0 0 auto;
+	color: var(--aicc-ink-muted, #475569);
+	font-size: 14px;
+}
+/* The arrow's rightward direction is now always correct: the parent's
+   direction: ltr (above) guarantees this row always reads impressions ->
+   clicks -> orders left-to-right, in every document direction. */
+
+/* Round 4 (2026-07-30): Metric Explanation card -- purely definitional,
+   reuses .aicc-reco-card__eyebrow/summary/block/caveat verbatim (same
+   visual language as the insight card) rather than a parallel set of
+   near-duplicate rules. */
+
+/* Conversation-experience round (2026-07-31): 4 new response component
+   types (§7 of the RFC). Recommendation/limited-data/technical-failure
+   reuse .aicc-reco-card__summary/block/caveat/aicc-reco-trust-tag
+   verbatim, same reasoning as the Metric card above -- only Comparison and
+   Capability need their own layout rules. */
+
+.aicc-reco-card--technical-failure {
+	border-inline-start: 3px solid var(--aicc-warn-text, #92400e);
+}
+
+.aicc-reco-card__comparison-cols {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.aicc-reco-card__comparison-col {
+	flex: 1 1 160px;
+	min-width: 0;
+	text-align: start;
+}
+.aicc-reco-card__comparison-list {
+	margin: 4px 0 0;
+	padding-inline-start: 18px;
+	font-size: 12px;
+	color: var(--aicc-ink, #0f172a);
+	line-height: 1.6;
+}
+.aicc-reco-card__comparison-empty {
+	list-style: none;
+	margin-inline-start: -18px;
+	color: var(--aicc-ink-muted, #475569);
+}
+/* Single column on narrow screens/panel widths -- explanatory content
+   never squeezed into two cramped side-by-side columns, matching this
+   round's own responsive requirement. */
+@media (max-width: 420px) {
+	.aicc-reco-card__comparison-cols { flex-direction: column; }
+}
+
+.aicc-reco-card__capability-group {
+	margin-block-start: 10px;
+}
+.aicc-reco-card__capability-group:first-child {
+	margin-block-start: 0;
+}
+.aicc-reco-card__capability-examples {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-block-start: 4px;
+}
+.aicc-reco-prompt--capability {
+	font-size: 11px;
+	padding: 5px 10px;
+}
+
+.aicc-reco-secondary-cta {
+	display: block;
+	margin-block-start: 8px;
+	font-size: 12px;
+	/* Real axe-core finding (2026-07-30): --aicc-ink-soft measured 4.34:1
+	   against this bubble's #f1f5f9 background -- below WCAG AA's 4.5:1
+	   floor, the exact same token/mistake as UX-14 earlier in this
+	   engagement (docs/ux-refinement-audit-2026-07-29.md). --aicc-ink-muted
+	   is the confirmed-safe token for small text on this background. */
+	color: var(--aicc-ink-muted, #475569);
+	text-decoration: underline;
+}
+
+.aicc-reco-cta {
+	display: inline-block;
+	margin-block-start: 10px;
+	text-decoration: none;
+}
+
+.aicc-reco-prompts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding-inline: 18px;
+	padding-block-end: 10px;
+	flex: 0 0 auto;
+}
+.aicc-reco-prompt {
+	border: 1px solid var(--aicc-line, #e2e8f0);
+	background: #fff;
+	border-radius: var(--aicc-radius-full, 999px);
+	padding: 6px 12px;
+	font-size: 12px;
+	color: var(--aicc-ink, #0f172a);
+	cursor: pointer;
+	/* WCAG 2.2 §2.5.8 Target Size (Minimum): 24x24 CSS px floor. */
+	min-height: 32px;
+}
+.aicc-reco-prompt:hover,
+.aicc-reco-prompt:focus-visible {
+	background: var(--aicc-primary-tint, #eff6ff);
+}
+
+.aicc-reco-form {
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
+	padding: 14px 18px;
+	border-block-start: 1px solid var(--aicc-line, #e2e8f0);
+	flex: 0 0 auto;
+}
+/* Conversation-experience round (2026-07-31): multiline auto-grow textarea
+   (was a single-line <input>) -- Enter sends, Shift+Enter inserts a
+   newline (see reco.js). `resize: none` keeps the grow behavior fully
+   under JS control (reco.js sets height directly, capped at ~4 rows) so
+   a manual drag-resize handle can't fight it. line-height/max-height here
+   MUST match the ~22px-per-line assumption reco.js's autoGrowComposer()
+   uses to compute its cap. */
+.aicc-reco-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	border: 1px solid var(--aicc-line, #e2e8f0);
+	border-radius: var(--aicc-radius-sm, 8px);
+	padding: 8px 12px;
+	font-size: 13px;
+	line-height: 22px;
+	/* AR6 mobile review finding (IMPORTANT): at rest (rows=1) this box's
+	   content area was exactly one 22px line tall, so at narrow widths
+	   (320-375px) where the placeholder string wraps to 2 lines, the
+	   second line was silently clipped by overflow-y:auto with no visual
+	   cue a merchant could scroll to see it. min-height reserves room for
+	   2 lines up front regardless of viewport width -- reco.js's
+	   autoGrowComposer() still grows the box further as the merchant
+	   types, capped at max-height below, so this only affects the empty/
+	   at-rest state. */
+	min-height: 64px;
+	max-height: 104px;
+	overflow-y: auto;
+	resize: none;
+	text-align: start;
+	font-family: inherit;
+}
+/* Real bug found by live browser verification (conversation-experience
+   round, 2026-07-31): this same override previously lived INSIDE the
+   `@media (max-width: 600px)` block near the top of this file -- but that
+   block appears BEFORE this unconditional .aicc-reco-input rule in source
+   order, and both selectors have identical specificity (0,0,1,0), so the
+   later, unconditional 13px rule always won the cascade regardless of
+   viewport width, silently defeating the mobile override. Moved here,
+   AFTER the base rule, so it actually wins at <=600px as intended --
+   confirmed via a live getComputedStyle() check post-fix (was 13px,
+   now 16px at 390px width), the same category of ordering bug as this
+   file's own documented dir="auto"/[hidden] precedents. */
+@media (max-width: 600px) {
+	.aicc-reco-input {
+		font-size: 16px;
+	}
+}
+.aicc-reco-send {
+	flex: 0 0 auto;
+}
+
+.aicc-reco-sr-live {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}

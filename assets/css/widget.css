@@ -1,0 +1,929 @@
+/* Copilt Recommendations for WooCommerce - Frequently Bought Together bundle widget
+   Theme-neutral: inherits fonts, base colors, and spacing.
+   Only adds structure; themes can override any .aicc-fbt selector. */
+
+/* ── CSS custom properties ──────────────────────────────────────────────────
+   widget.js detects the store's button styles at runtime and overrides these
+   on the #aicc-fbt-widget element.  The values below are the fallbacks used
+   when JS has not yet run or no button element is found on the page. */
+.aicc-fbt {
+	--aicc-primary-color:    #2271b1;
+	--aicc-border-radius:    4px;
+	--aicc-border-radius-sm: 3px;
+	/* Neutral foreground for the brand signature - defaults to the merchant
+	   theme's own inherited text color, never a fixed plugin brand color. */
+	--aicc-text-color:       currentColor;
+	margin: 2em 0;
+	clear: both;
+}
+
+.aicc-fbt-wrap {
+	width: 100%;
+	clear: both;
+	box-sizing: border-box;
+	/* Adaptive Widget Integration Phase 2 (§5): layout responds to the
+	   ACTUAL available width of whatever container placement landed the
+	   widget in, not the viewport - a narrow sidebar column on a wide
+	   desktop viewport must still get the compact/rail layout. See the
+	   @container rules under "Horizontal card layout" below; the
+	   @media rules there remain only as a legacy fallback for browsers
+	   without Container Query support (Baseline since 2023 for all
+	   evergreen engines, but not guaranteed on every real storefront visitor). */
+	container-type: inline-size;
+	container-name: aicc-widget;
+}
+
+/* Host CSS isolation (§6): host rules like `button {}`, `img {}`,
+   `section {}`, `a {}`, `.product img {}` CAN directly match descendants
+   inside this root (a scoped .aicc- selector prefix does not stop that -
+   only equal-or-higher specificity on OUR OWN rules does). Establishing
+   box-sizing here, scoped to this subtree only, keeps every width/padding
+   calculation below correct regardless of what the host page's own
+   global reset does. Deliberately does NOT set font-family or color here -
+   the host theme's own typography/text-color inheritance is intentionally
+   allowed through (§6: "allow intentional merchant inheritance"). */
+.aicc-fbt-wrap, .aicc-fbt-wrap *, .aicc-fbt-wrap *::before, .aicc-fbt-wrap *::after {
+	box-sizing: border-box;
+}
+
+/* Pre-manual-acceptance hardening gate, Part 4: the css_hostility preset
+   was run for real (computed styles in a real browser, not static review)
+   against representative bare-element host rules -- `section{border:...}`,
+   `img{border-radius:50%;filter:grayscale(1)}`, and `a{color:lime;
+   text-decoration:blink}` all measurably leaked into AICC's own `.aicc-fbt`
+   (a <section>), thumbnail <img>s, and name <a> links respectively. Placed
+   early and broad (a universal selector under the wrap, low specificity)
+   specifically so it loses cleanly to any more specific AICC rule further
+   down this file that intentionally sets one of these properties (e.g.
+   line ~152's real `border: 1px solid`) - this is a floor, not an
+   override. Font-family/color remain deliberately excluded (§6: merchant
+   typography inheritance is intentional), and list-style is included even
+   though this widget currently has no <ul>/<li> markup, as a forward
+   guard. */
+.aicc-fbt-wrap * {
+	border: 0;
+	border-radius: 0;
+	text-decoration: none;
+	list-style: none;
+	filter: none;
+}
+
+.aicc-fbt-wrap--product {
+	max-width: min( 100%, 1180px );
+	margin: 2rem auto;
+	padding: 0 1rem;
+}
+
+.aicc-fbt-wrap--cart {
+	margin: 1.5rem 0;
+}
+
+/* Defensive fallback only - NOT the placement fix (that's the JS relocation in
+   widget.js + the woocommerce_after_cart hook). If the widget is ever still a
+   flex child of a two-column cart layout (theme markup changed, JS disabled,
+   relocation target not found), force it onto its own full-width row instead
+   of letting it compress into the existing row. Do not use flex-basis: 0 here
+   - that shrinks the widget instead of giving it its own row.
+   Two-class compound selector deliberately (not the single-class rule above)
+   - independent review found this exact regression guard, for the exact
+   historical bug it exists to prevent, was single-class (0,1,0) specificity,
+   losing outright to any host rule combining a class with an element or two
+   classes on the same node (e.g. a theme's own `.cart-collaterals > *`). */
+.aicc-fbt-wrap.aicc-fbt-wrap--cart {
+	flex: 1 1 100%;
+	width: 100%;
+}
+
+.aicc-fbt--product-fullwidth {
+	width: 100%;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.aicc-fbt[dir="rtl"] {
+	direction: rtl;
+	text-align: right;
+}
+
+.aicc-fbt__title {
+	font-size: 1.25em;
+	font-weight: 600;
+	margin: 0 0 0.2em;
+}
+
+/* Short trust line shown below the title */
+.aicc-fbt__subtitle {
+	font-size: 0.875em;
+	color: #767676;
+	margin: 0 0 0.8em;
+}
+
+/* ── Skeleton shimmer ────────────────────────────────────────────────────── */
+
+@keyframes aicc-shimmer {
+	0%   { background-position: -400px 0; }
+	100% { background-position:  400px 0; }
+}
+
+/* Applied to every shimmer surface inside a skeleton row */
+.aicc-fbt__item--skel .aicc-fbt__skel {
+	background: linear-gradient( 90deg, #ebebeb 25%, #f5f5f5 50%, #ebebeb 75% );
+	background-size: 800px 100%;
+	animation: aicc-shimmer 1.4s ease-in-out infinite;
+}
+
+.aicc-fbt__item--skel { pointer-events: none; }
+
+.aicc-fbt__skel-check {
+	flex: 0 0 18px;
+	width: 18px;
+	height: 18px;
+	border-radius: var( --aicc-border-radius-sm, 3px );
+}
+
+.aicc-fbt__skel-line {
+	height: 11px;
+	border-radius: var( --aicc-border-radius-sm, 3px );
+}
+
+.aicc-fbt__skel-line--name  { width: 65%; }
+.aicc-fbt__skel-line--price { width: 30%; }
+
+/* Fade in real cards as they replace the skeleton */
+@keyframes aicc-item-in {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+
+.aicc-fbt__item:not( .aicc-fbt__item--skel ) {
+	animation: aicc-item-in 0.15s ease;
+}
+
+/* ── Product rows ───────────────────────────────────────────────────────── */
+
+.aicc-fbt__products {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	margin: 0 0 0.75rem;
+	padding: 0;
+	list-style: none;
+}
+
+.aicc-fbt__item {
+	border: 1px solid #e5e5e5;
+	border-radius: var( --aicc-border-radius, 4px );
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.55rem 0.75rem;
+	min-height: 44px; /* minimum tap target on all viewports */
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Whisper-level hover - a hairline shift only, so it never competes with the theme */
+.aicc-fbt__item:not( .aicc-fbt__item--skel ):hover {
+	border-color: #cfcfcf;
+}
+
+/* Selected rows use the theme-detected primary color (never plugin brand colors)
+   so "what will be added to cart" is readable at a glance in any theme.
+   Everything paints OUTSIDE the content box (border + outer shadows), so
+   opaque children can never cover part of the ring - the ring stays uniform
+   on all four sides. The :hover variant is repeated so the neutral hover rule
+   above (higher specificity) cannot gray out a selected row's border.
+
+   Base rule = universal fallback: a plain 1px theme-colored border with a
+   soft neutral lift. The @supports block below softens it further with
+   color-mix (border at 70% strength, faint halo, low-opacity tinted glow) -
+   selected, not boxed in. */
+.aicc-fbt__item--selected,
+.aicc-fbt__item.aicc-fbt__item--selected:hover {
+	border-color: var( --aicc-primary-color, #2271b1 );
+	box-shadow: 0 6px 18px rgba( 0, 0, 0, 0.07 );
+}
+
+@supports ( color: color-mix( in srgb, red 50%, transparent ) ) {
+	.aicc-fbt__item--selected,
+	.aicc-fbt__item.aicc-fbt__item--selected:hover {
+		/* Blend toward white first so very dark theme colors (black buttons)
+		   render as a soft charcoal instead of a heavy black line; mid-tone
+		   theme colors keep their hue and stay clearly visible. */
+		border-color: color-mix( in srgb, var( --aicc-primary-color, #2271b1 ) 65%, white );
+		box-shadow:
+			0 0 0 1px color-mix( in srgb, var( --aicc-primary-color, #2271b1 ) 22%, transparent ),
+			0 6px 18px color-mix( in srgb, var( --aicc-primary-color, #2271b1 ) 10%, transparent );
+	}
+}
+
+.aicc-fbt__item--source {
+	background: #f9f9f9;
+}
+
+/* Label wraps checkbox + thumbnail only.
+   .aicc-fbt__info is a sibling - clicking the product link
+   does not reach the label and cannot toggle the checkbox. */
+.aicc-fbt__check-label {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex: 0 0 auto;
+	cursor: pointer;
+	user-select: none;
+}
+
+/* ── Checkbox ────────────────────────────────────────────────────────────── */
+
+.aicc-fbt__checkbox {
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	cursor: pointer;
+	accent-color: var( --aicc-primary-color, #2271b1 );
+}
+
+.aicc-fbt__checkbox:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+
+/* ── Thumbnail ───────────────────────────────────────────────────────────── */
+
+.aicc-fbt__thumb {
+	flex: 0 0 auto;
+	width: 96px;
+	height: 96px;
+	border-radius: var( --aicc-border-radius-sm, 3px );
+	overflow: hidden;
+	background: #f5f5f5;
+}
+
+.aicc-fbt__thumb--empty {
+	background: #e8e8e8;
+}
+
+/* contain (not cover) so product shots are never awkwardly cropped and
+   transparent images sit cleanly on the light placeholder background */
+.aicc-fbt__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	padding: 4px;
+	box-sizing: border-box;
+}
+
+/* ── Product info ────────────────────────────────────────────────────────── */
+
+.aicc-fbt__info {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.15em;
+	min-width: 0; /* prevents long names from overflowing */
+}
+
+.aicc-fbt__name,
+.aicc-fbt__name-link {
+	font-size: 0.9em;
+	line-height: 1.3;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.aicc-fbt__name-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.aicc-fbt__name-link:hover {
+	text-decoration: underline;
+}
+
+.aicc-fbt__price {
+	font-size: 0.875em;
+	font-weight: 600;
+}
+
+.aicc-fbt__debug {
+	font-family: monospace;
+	font-size: 0.75em;
+	color: #888;
+}
+
+.aicc-fbt-debug-note {
+	margin: 0 0 0.5rem;
+	padding: 0.35rem 0.5rem;
+	border-inline-start: 3px solid #2271b1; /* logical property - correct side in RTL */
+	background: #f0f6fc;
+	color: #1d2327;
+	font: 12px/1.4 monospace;
+}
+
+.aicc-fbt__empty {
+	color: #767676;
+	font-size: 0.9em;
+	padding: 0.7rem 0;
+}
+
+/* ── Actions row ─────────────────────────────────────────────────────────── */
+
+.aicc-fbt__actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.aicc-fbt__total {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1em;
+}
+
+.aicc-fbt__total-label {
+	font-size: 0.78em;
+	color: #767676;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+}
+
+.aicc-fbt__total-amount {
+	font-size: 1.2em;
+	font-weight: 700;
+	line-height: 1.1;
+	color: #1d2327;
+}
+
+/* Skeleton shapes for the actions row */
+.aicc-fbt__skel-line--total-label  { width: 72px; height: 9px; }
+.aicc-fbt__skel-line--total-amount { width: 56px; height: 16px; margin-top: 3px; }
+.aicc-fbt__skel-btn {
+	height: 40px;
+	width: 160px;
+	border-radius: var( --aicc-border-radius, 4px );
+	align-self: center;
+}
+
+/* Inherits .button and .alt from the active theme for consistent CTA styling. */
+.aicc-fbt__add-btn {
+	white-space: nowrap;
+}
+
+/* Pre-manual-acceptance hardening gate, Part 11 (independent review, lens C
+   finding): a real, non-contrived hostile-theme pattern - `.woocommerce
+   button { width: 100% !important; }` - is common enough (mobile-first
+   frameworks, or authors reaching for !important specifically because
+   WooCommerce's own core button CSS is hard to beat otherwise) that it
+   isn't a theoretical edge case, and it stretched this button to fill its
+   row on desktop. `width` was never covered by the isolation floor above
+   (border/border-radius/text-decoration/list-style/filter only), and
+   because the hostile rule is itself !important, no amount of specificity
+   ordering below could have won regardless - only a matching !important
+   fixes it. `.aicc-fbt-wrap .aicc-fbt__add-btn` (specificity 0,2,0) also
+   safely outranks `.woocommerce button` (0,1,1) even before !important is
+   considered, closing lens C's second finding (enqueue-order dependence)
+   for this specific property/selector pair. */
+.aicc-fbt-wrap .aicc-fbt__add-btn {
+	width: auto !important;
+}
+
+/* ── Feedback message ────────────────────────────────────────────────────── */
+
+.aicc-fbt__msg {
+	margin-top: 0.6rem;
+	font-size: 0.9em;
+}
+
+.aicc-fbt__msg--success {
+	color: #3a7d44;
+}
+
+.aicc-fbt__msg--error {
+	color: #b32d2e;
+}
+
+/* A partial result: neither the green success nor the red failure. Text stays the high-contrast default so it
+   is readable on any theme; the left/inline-start rule carries the state. */
+.aicc-fbt__msg--warning {
+	color: inherit;
+	border-inline-start: 3px solid #b45309;
+	padding-inline-start: 0.6rem;
+}
+
+/* The add button is hidden after a fully successful add: `hidden` must win over the button's own display. */
+.aicc-fbt__add-btn[hidden] {
+	display: none !important;
+}
+
+/* ── Rows that are not part of the bundle (needs options / unavailable) and rows already in the cart ──── */
+
+.aicc-fbt__check-label--static {
+	cursor: default;
+}
+
+.aicc-fbt__hint {
+	display: block;
+	margin-top: 0.15rem;
+	font-size: 0.8em;
+	line-height: 1.3;
+	color: #555; /* >= 4.5:1 on white */
+}
+
+.aicc-fbt__hint--unavailable {
+	color: #8a2424;
+}
+
+.aicc-fbt__hint--added {
+	color: #2c6a37;
+	font-weight: 600;
+}
+
+.aicc-fbt__item--options,
+.aicc-fbt__item--unavailable {
+	background: #fafafa;
+}
+
+.aicc-fbt__item--unavailable .aicc-fbt__thumb,
+.aicc-fbt__item--unavailable .aicc-fbt__name,
+.aicc-fbt__item--unavailable .aicc-fbt__name-link {
+	opacity: 0.6;
+}
+
+.aicc-fbt__options-link {
+	display: inline-block;
+	margin-top: 0.3rem;
+	padding: 0.3rem 0.7rem;
+	min-height: 32px;
+	box-sizing: border-box;
+	border: 1px solid currentColor;
+	border-radius: var( --aicc-border-radius, 4px );
+	font-size: 0.85em;
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+	color: var( --aicc-primary-color, #2271b1 );
+	background: transparent;
+}
+
+.aicc-fbt__options-link:hover {
+	text-decoration: underline;
+}
+
+.aicc-fbt__options-link:focus-visible {
+	outline: 2px solid var( --aicc-primary-color, #2271b1 );
+	outline-offset: 2px;
+}
+
+.aicc-fbt__options-link--inline {
+	margin-top: 0;
+	padding: 0 0.2rem;
+	min-height: 0;
+	border: 0;
+	text-decoration: underline;
+}
+
+@media ( max-width: 480px ) {
+	.aicc-fbt__options-link {
+		min-height: 44px; /* tap target */
+		display: inline-flex;
+		align-items: center;
+	}
+}
+
+.aicc-fbt__validation {
+	font-size: 0.85em;
+	color: #666;
+	align-self: center;
+}
+
+.aicc-fbt[dir="rtl"] .aicc-fbt__actions {
+	justify-content: flex-start;
+}
+
+/* ── commerce_cta panel (B9.5, RFC §21.2) ────────────────────────────────────
+   Rendered when a real Decision Layer execution honestly concluded zero
+   eligible product candidates - never hidden, never a fabricated product.
+   Logical properties throughout (not left/right) so this needs no separate
+   [dir="rtl"] override, matching the existing B4 convention. */
+.aicc-fbt__commerce-cta {
+	display: flex;
+	justify-content: flex-start;
+	padding-block-start: 0.25rem;
+}
+
+.aicc-fbt[dir="rtl"] .aicc-fbt__commerce-cta {
+	justify-content: flex-end;
+}
+
+.aicc-fbt__commerce-cta-btn {
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+/* ── Brand signature ──────────────────────────────────────────────────────
+   Quiet "Powered by Copilt Recommendations for WooCommerce" footer. Always the visual last
+   element of the widget (widget.js re-appends it after the actions/message
+   rows on every render). Deliberately smaller/muter than the title, product
+   names, prices, and the Add to cart button. */
+
+.aicc-fbt__brand {
+	display: flex;
+	align-items: center;
+	margin-top: 1em;
+	min-width: 0;
+	max-width: 100%;
+	overflow: hidden;
+	justify-content: flex-start;
+	/* Stay physically left even when the storefront/widget is RTL - the
+	   brand name is an English proper noun, not shopper-facing content. */
+	direction: ltr;
+	text-align: left;
+}
+
+.aicc-fbt__brand-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	max-width: 100%;
+	text-decoration: none;
+	/* Fallback for browsers without color-mix() - still legible, just less
+	   muted than the enhanced version below. */
+	color: currentColor;
+	color: color-mix( in srgb, var( --aicc-text-color, currentColor ) 55%, transparent );
+	transition: color 0.15s ease;
+}
+
+a.aicc-fbt__brand-link:hover,
+a.aicc-fbt__brand-link:focus-visible {
+	/* Slightly less transparent on hover/focus - no scale, glow, or motion. */
+	color: color-mix( in srgb, var( --aicc-text-color, currentColor ) 80%, transparent );
+}
+
+a.aicc-fbt__brand-link:focus-visible {
+	outline: 2px solid var( --aicc-primary-color, #2271b1 );
+	outline-offset: 2px;
+	border-radius: 3px;
+}
+
+.aicc-fbt__brand-icon {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	display: block;
+}
+
+.aicc-fbt__brand-text {
+	font-size: 11px;
+	font-weight: 400;
+	line-height: 1.2;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	min-width: 0;
+}
+
+.aicc-fbt__brand-name {
+	font-weight: 500;
+}
+
+.aicc-fbt[dir="rtl"] .aicc-fbt__brand {
+	justify-content: flex-start;
+	direction: ltr;
+	text-align: left;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media ( max-width: 480px ) {
+	.aicc-fbt__actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.aicc-fbt__add-btn {
+		width: 100%;
+		text-align: center;
+		min-height: 48px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+	}
+
+	/* Larger tap target and checkbox on touch devices */
+	.aicc-fbt__item {
+		min-height: 56px;
+	}
+
+	.aicc-fbt__checkbox {
+		width: 20px;
+		height: 20px;
+	}
+
+	/* Thumbnail stays readable on narrow screens */
+	.aicc-fbt__thumb {
+		width: 72px;
+		height: 72px;
+	}
+
+	.aicc-fbt__skel-btn {
+		width: 100%;
+	}
+
+	/* Allow names to wrap on narrow screens; ellipsis is too lossy below 480px */
+	.aicc-fbt__name,
+	.aicc-fbt__name-link {
+		white-space: normal;
+		overflow: visible;
+		text-overflow: clip;
+	}
+
+	.aicc-fbt__brand-icon {
+		width: 15px;
+		height: 15px;
+	}
+
+	/* First to go on narrow widgets: drop "Powered by", keep the brand name. */
+	.aicc-fbt__brand-prefix {
+		display: none;
+	}
+}
+
+/* Very narrow widget: icon-only. Text is still in the DOM (read via the
+   link/span's aria-label), so screen reader users still get the full label. */
+@media ( max-width: 360px ) {
+	.aicc-fbt__brand-text {
+		display: none;
+	}
+}
+
+/* ── Horizontal card layout (Adaptive Widget Integration Phase 2 §5) ───────
+   Container-width-driven, mobile-first: the base rule below is the NARROW
+   state (a deliberate horizontal-scroll recommendation rail - scroll-snap,
+   never a wrapped grid), and each @container rule further down only
+   upgrades card sizing as more width becomes available. `flex-wrap: nowrap`
+   is the one property that must NEVER change across tiers - that is what
+   guarantees this can't collapse into the old "accidental 2x2 grid" bug at
+   any container width, including a narrow sidebar/column on a wide viewport
+   (the exact Baking Lab cart failure - a 400px container on a 1228px
+   viewport, which no viewport-only @media query could ever see). */
+
+.aicc-fbt--horizontal .aicc-fbt__products {
+	flex-direction: row;
+	flex-wrap: nowrap;
+	gap: 12px;
+	align-items: stretch;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x proximity;
+	-webkit-overflow-scrolling: touch;
+	padding-bottom: 4px; /* room for the scrollbar without clipping card shadows/focus rings */
+}
+
+/* Each card stacks content vertically. flex: 0 0 auto (not 1 1 ...) is
+   deliberate - cards must keep a fixed, readable width and never be
+   squeezed by flex-shrink when the rail's own container is narrower than
+   the sum of its cards; that's what makes this a rail instead of a
+   compressing/wrapping grid. */
+.aicc-fbt--horizontal .aicc-fbt__item {
+	flex-direction: column;
+	align-items: stretch;
+	flex: 0 0 132px;
+	scroll-snap-align: start;
+	min-height: 0;
+	padding: 0;
+	gap: 0;
+	overflow: hidden;
+}
+
+/* MEDIUM (§5): still a deliberate horizontal presentation, larger/more
+   legible cards than the narrow rail default. */
+@container aicc-widget ( min-width: 480px ) {
+	.aicc-fbt--horizontal .aicc-fbt__item {
+		flex-basis: 155px;
+	}
+}
+
+/* WIDE (§5): a full horizontal recommendation row. Still nowrap+scrollable
+   as a safety net for an unusually long list, but at this width the
+   configured max-visible-items set typically fits without scrolling. */
+@container aicc-widget ( min-width: 800px ) {
+	.aicc-fbt--horizontal .aicc-fbt__products {
+		justify-content: center;
+	}
+
+	.aicc-fbt--horizontal .aicc-fbt__item {
+		flex-basis: 175px;
+	}
+}
+
+/* Legacy fallback for browsers without Container Query support (no modern
+   evergreen browser lacks this, but not every real storefront visitor is on
+   one) - same nowrap-rail mechanism, gated on viewport width instead of
+   container width. Deliberately does NOT reintroduce a grid/wrap layout. */
+@supports not ( container-type: inline-size ) {
+	@media ( min-width: 480px ) {
+		.aicc-fbt--horizontal .aicc-fbt__item {
+			flex-basis: 155px;
+		}
+	}
+
+	@media ( min-width: 800px ) {
+		.aicc-fbt--horizontal .aicc-fbt__products {
+			justify-content: center;
+		}
+
+		.aicc-fbt--horizontal .aicc-fbt__item {
+			flex-basis: 175px;
+		}
+	}
+}
+
+/* Wrap the checkbox + image block; checkbox sits in the top-left corner */
+.aicc-fbt--horizontal .aicc-fbt__check-label {
+	position: relative;
+	flex: none;
+	width: 100%;
+	cursor: pointer;
+	gap: 0;
+}
+
+.aicc-fbt--horizontal .aicc-fbt__checkbox {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	z-index: 1;
+	width: 20px;
+	height: 20px;
+	/* White backdrop halo so the checkbox reads against any image colour */
+	background: rgba( 255, 255, 255, 0.85 );
+	border-radius: 3px;
+	box-shadow: 0 0 0 3px rgba( 255, 255, 255, 0.85 );
+}
+
+.aicc-fbt--horizontal[dir="rtl"] .aicc-fbt__checkbox {
+	left: auto;
+	right: 8px;
+}
+
+/* Image area fills the card width; fixed height keeps cards uniform */
+.aicc-fbt--horizontal .aicc-fbt__thumb {
+	width: 100%;
+	height: 160px;
+	border-radius: 0;
+	flex: none;
+	background: #f7f7f7;
+	overflow: visible;
+}
+
+/* Target the img directly so base object-fit: cover cannot win */
+.aicc-fbt--horizontal .aicc-fbt__thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain !important;
+	object-position: center center;
+	padding: 8px;
+	box-sizing: border-box;
+}
+
+/* Info section below the image */
+.aicc-fbt--horizontal .aicc-fbt__info {
+	padding: 8px 10px 10px;
+	flex: 1 1 auto;
+}
+
+/* Allow names to wrap in card; clamp to 2 lines */
+.aicc-fbt--horizontal .aicc-fbt__name,
+.aicc-fbt--horizontal .aicc-fbt__name-link {
+	white-space: normal;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	font-size: 0.85em;
+}
+
+.aicc-fbt--horizontal .aicc-fbt__price {
+	font-size: 0.9em;
+}
+
+/* Source item (current product) uses a subtle tint */
+.aicc-fbt--horizontal .aicc-fbt__item--source {
+	background: transparent;
+}
+.aicc-fbt--horizontal .aicc-fbt__item--source .aicc-fbt__thumb {
+	opacity: 0.88;
+}
+
+/* ── Accessibility: visible keyboard focus ─────────────────────────────────
+   Uses the theme-detected primary color (never plugin brand colors) so the
+   focus ring looks native to the host store. */
+
+.aicc-fbt__checkbox:focus-visible,
+.aicc-fbt__name-link:focus-visible,
+.aicc-fbt__add-btn:focus-visible,
+.aicc-fbt__commerce-cta-btn:focus-visible {
+	outline: 2px solid var( --aicc-primary-color, #2271b1 );
+	outline-offset: 2px;
+}
+
+/* ── Reduced motion: static placeholders instead of shimmer/fades ────────── */
+
+@media ( prefers-reduced-motion: reduce ) {
+	.aicc-fbt__item--skel .aicc-fbt__skel {
+		animation: none;
+		background: #efefef;
+	}
+
+	.aicc-fbt__item:not( .aicc-fbt__item--skel ) {
+		animation: none;
+	}
+
+	.aicc-fbt__item {
+		transition: none;
+	}
+
+	.aicc-fbt__brand-link {
+		transition: none;
+	}
+
+	/* Independent-review finding: scroll-snap forcibly settles scroll
+	   position after a gesture - the same vestibular-trigger category this
+	   block otherwise guards against. Missed when the horizontal rail was
+	   added; the rail itself (overflow-x: auto) still works without it. */
+	.aicc-fbt--horizontal .aicc-fbt__products {
+		scroll-snap-type: none;
+	}
+
+	.aicc-fbt--horizontal .aicc-fbt__item {
+		scroll-snap-align: none;
+	}
+}
+
+/* Adaptive Widget Integration Phase 2 (§5): the previous mobile rule here
+   forced a 2-column CSS grid below 480px viewport width - exactly the
+   "accidental 2x2 grid" the new design explicitly forbids, and it was also
+   VIEWPORT-scoped, so it could never protect a narrow container on a wide
+   viewport (the real Baking Lab cart bug). Removed; the scrollable-rail base
+   styles above (in "Horizontal card layout") already handle every width
+   tier via @container, including this one. */
+@media ( max-width: 480px ) {
+	.aicc-fbt-wrap--product {
+		padding: 0;
+	}
+
+	.aicc-fbt--horizontal .aicc-fbt__thumb {
+		height: 120px;
+		background: #f7f7f7;
+		overflow: visible;
+	}
+}
+
+/* ─── First-view render model ──────────────────────────────────────────────
+   The wrapper is born "pending" (PHP sets data-aicc-state="pending") and only
+   widget.js's revealWidget() -- after a SUCCESSFUL, entitled response has been
+   rendered -- flips it to "shown". While pending (and forever, for a refused / empty /
+   failed response) it is removed from layout altogether: no box, so no gap (not even a
+   flex/grid `gap`), no float interaction, nothing in the accessibility tree, and removing
+   a failed widget shifts nothing. Scoped to "pending" on purpose: markup cached before this
+   release carries no attribute and must keep rendering normally. !important because host
+   themes style wrappers aggressively. */
+.aicc-fbt-wrap[data-aicc-state="pending"] {
+	display: none !important;
+}
+
+@keyframes aicc-fbt-reveal {
+	from { opacity: 0; transform: translateY( 6px ); }
+	to   { opacity: 1; transform: none; }
+}
+
+.aicc-fbt--reveal {
+	animation: aicc-fbt-reveal 240ms ease-out both;
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.aicc-fbt--reveal {
+		animation: none;
+	}
+}
+
+/* Native Related Products / Cross-sells suppression (the "AI only" recommendation display).
+   The PHP side adds a body class (aicc-hide-native-related / aicc-hide-native-cross-sells) or wraps a block
+   in .aicc-native-reco-suppressed; it prints no inline style, script or noscript element. The rule applies ONLY while
+   scripting is enabled: with scripting off nothing can reveal the native block again (the reveal on failure
+   is done by widget.js), so a visitor without JavaScript always sees it. widget.js removes the class when AICC
+   cannot render, which makes the native block visible (fail-open). In a browser without the
+   (scripting) media feature the rule is ignored and the native block stays visible next to the widget. */
+@media ( scripting: enabled ) {
+	body.aicc-hide-native-related.single-product .related.products,
+	body.aicc-hide-native-cross-sells.woocommerce-cart .cross-sells,
+	body.aicc-hide-native-cross-sells.woocommerce-cart .wp-block-woocommerce-cart-cross-sells-block,
+	.aicc-native-reco-suppressed {
+		display: none !important;
+	}
+}
